@@ -336,6 +336,8 @@ var HORAS_MES = 192, HORAS_FERIADO = 8, RECARGO_FERIADO = 1, RECARGO_EXTRA = 1.5
 function deepFreeze(o){ Object.getOwnPropertyNames(o).forEach(function(k){ if(o[k]&&typeof o[k]==='object') deepFreeze(o[k]); }); return Object.freeze(o); }
 var AUMENTOS=[2.2,2.2,2.0,2.0,2.0], CLAVES=['2026-11','2026-12','2027-01','2027-02','2027-03'];
 /* Cada categoría parte del último valor cobrado (octubre 2026, escala anterior) y aplica los aumentos acumulativos del acuerdo. */
+/* Valores de la escala salarial confirmada (en pesos enteros). Cada aumento se calcula sobre (básico + bono mensual) y el bono se descuenta: nuevo básico = (básico + bono) × (1 + %) − bono. */
+var DATA_VER=2;
 function mkCat(id,nombre,grupo,octBasico,bono,octViatico,basicos,viaticos){
   return {id:id,nombre:nombre,grupo:grupo,bonoMensual:bono,base:{clave:'2026-10',basico:octBasico,viatico:octViatico},
     meses:CLAVES.map(function(k,i){return {clave:k,aumento:AUMENTOS[i],basico:basicos[i],viatico:viaticos?viaticos[i]:null,sac:i===1};})};
@@ -343,17 +345,17 @@ function mkCat(id,nombre,grupo,octBasico,bono,octViatico,basicos,viaticos){
 var ORIGINAL = deepFreeze([{
   id:'2026-2027', nombre:'Acuerdo Salarial 2026-2027', original:true,
   categorias:[
-    mkCat('inspector','Inspector','Tráfico',1610410,192250,null,[1645839.02,1682047.48,1715688.43,1750002.20,1785002.24],null),
-    mkCat('conductor-guarda-unico','Conductor Guarda Único Media Distancia','Tráfico',1946139,null,17079,[1988954.06,2032711.05,2073365.27,2114832.57,2157129.23],[17454.74,17838.74,18195.51,18559.42,18930.61]),
-    mkCat('auxiliar-primero','Auxiliar Primero','Administración',1700621,203019,null,[1738034.66,1776271.42,1811796.85,1848032.79,1884993.45],null),
-    mkCat('auxiliar-segundo','Auxiliar Segundo','Administración',1643748,196230,null,[1679910.46,1716868.49,1751205.86,1786229.97,1821954.57],null),
-    mkCat('auxiliar-tercero','Auxiliar Tercero','Administración',1616286,192951,null,[1651844.29,1688184.87,1721948.56,1756387.54,1791515.29],null),
-    mkCat('taller-primera','Primera Categoría','Taller',1738905,207589,null,[1777160.91,1816258.45,1852583.62,1889635.29,1927428.00],null),
-    mkCat('taller-segunda','Segunda Categoría','Taller',1682711,200881,null,[1719730.64,1757564.72,1792716.01,1828570.33,1865141.74],null),
-    mkCat('taller-tercera','Tercera Categoría','Taller',1652478,197272,null,[1688832.52,1725986.83,1760506.57,1795716.70,1831631.03],null),
-    mkCat('taller-cuarta','Cuarta Categoría','Taller',1642108,196034,null,[1678234.38,1715155.53,1749458.64,1784447.82,1820136.77],null),
-    mkCat('taller-quinta','Quinta Categoría','Taller',1639511,195724,null,[1675580.24,1712443.01,1746691.87,1781625.70,1817258.22],null),
-    mkCat('taller-sexta','Sexta Categoría','Taller',1632222,194854,null,[1668130.88,1704829.76,1738926.36,1773704.89,1809178.98],null)],
+    mkCat('inspector','Inspector','Tráfico',1610410,192250,null,[1650069,1690600,1728257,1766667,1805845],null),
+    mkCat('conductor-guarda-unico','Conductor Guarda Único Media Distancia','Tráfico',1946139,null,17079,[1993756,2042419,2087633,2133750,2180790],[17455,17839,18196,18560,18931]),
+    mkCat('auxiliar-primero','Auxiliar Primero','Administración',1700621,203019,null,[1742501,1785302,1825069,1865631,1907004],null),
+    mkCat('auxiliar-segundo','Auxiliar Segundo','Administración',1643748,196230,null,[1684227,1725598,1764034,1803239,1843229],null),
+    mkCat('auxiliar-tercero','Auxiliar Tercero','Administración',1616286,192951,null,[1656089,1696768,1734563,1773113,1812434],null),
+    mkCat('taller-primera','Primera Categoría','Taller',1738905,207589,null,[1781728,1825493,1866154,1907629,1949934],null),
+    mkCat('taller-segunda','Segunda Categoría','Taller',1682711,200881,null,[1724150,1766501,1805848,1845983,1886920],null),
+    mkCat('taller-tercera','Tercera Categoría','Taller',1652478,197272,null,[1693173,1734763,1773403,1812817,1853019],null),
+    mkCat('taller-cuarta','Cuarta Categoría','Taller',1642108,196034,null,[1682548,1723876,1762275,1801441,1841390],null),
+    mkCat('taller-quinta','Quinta Categoría','Taller',1639511,195724,null,[1679887,1721150,1759488,1798592,1838478],null),
+    mkCat('taller-sexta','Sexta Categoría','Taller',1632222,194854,null,[1672418,1713498,1751665,1790595,1830304],null)],
   bonos:{mensual:218235.00, compensador:109118.00},
   pagos:[
     {id:'p1',tipo:'retro_viaticos',concepto:'Diferencia retroactiva de viáticos de noviembre',fecha:'2026-12-15',mes:null},
@@ -430,7 +432,7 @@ function liquidar(i){
 }
 
 /* ===== 4. ESTADO Y PERSISTENCIA ===== */
-var LS_CFG='crocantia.acuerdos.v1', LS_CALC='crocantia.calculadora.v1', storageOk=true;
+var LS_DATAV='crocantia.datav', LS_CFG='crocantia.acuerdos.v1', LS_CALC='crocantia.calculadora.v1', storageOk=true;
 function safeGet(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
 function safeSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){storageOk=false;return false;}}
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
@@ -451,6 +453,10 @@ function loadCfg(){
       if(!sc){ a.categorias.push(sanitizeAg({id:a.id,categorias:[clone(oc)]}).categorias[0]); return; }
       if(!sc.grupo) sc.grupo=oc.grupo; if(!sc.base) sc.base=clone(oc.base); if(sc.nombre==='Conductor Guarda Único') sc.nombre=oc.nombre; });
     var ord=o.categorias.map(function(x){return x.id;}); a.categorias=a.categorias.filter(function(x){return ord.indexOf(x.id)>=0;}); a.categorias.sort(function(x,y){var i=ord.indexOf(x.id),j=ord.indexOf(y.id); return (i<0?99:i)-(j<0?99:j);}); });
+  if(safeGet(LS_DATAV)!==DATA_VER){ c.agreements.forEach(function(a){ var o=ORIGINAL.filter(function(x){return x.id===a.id;})[0]; if(!o) return;
+      a.categorias.forEach(function(sc){ var oc=o.categorias.filter(function(x){return x.id===sc.id;})[0]; if(!oc) return;
+        sc.meses.forEach(function(m){ var om=oc.meses.filter(function(x){return x.clave===m.clave;})[0]; if(om&&om.basico!=null) m.basico=om.basico; if(om&&om.viatico!=null) m.viatico=om.viatico; }); }); });
+    safeSet(LS_CFG,c); safeSet(LS_DATAV,DATA_VER); }
   if(!c.agreements.some(function(a){return a.id===c.activeId;})) c.activeId=c.agreements[0].id;
   var ag=c.agreements.filter(function(a){return a.id===c.activeId;})[0];
   if(!ag.categorias.some(function(x){return x.id===c.catId;})){ var dflt=ag.categorias.filter(function(x){return x.id==='conductor-guarda-unico';})[0]||ag.categorias[0]; c.catId=dflt?dflt.id:null; }
@@ -793,7 +799,7 @@ adm.addEventListener('input',function(e){
     var v=p.empty?null:(d.f==='aumento'?p.value:r2(p.value)); tgt[d.f]=v;
     if(d.f==='aumento'&&v!=null){ var ms=c.cat.meses;
       for(var j=+d.i;j<ms.length;j++){ var pv=j===0?c.cat.base:ms[j-1], mj=ms[j]; if(!pv||mj.aumento==null) continue;
-        ['basico','viatico'].forEach(function(f){ if(pv[f]!=null){ mj[f]=r2(pv[f]*(1+mj.aumento/100)); var inp=$('[data-f="'+f+'"][data-i="'+j+'"]',adm); if(inp) inp.value=plain(toC(mj[f])); } }); } }
+        ['basico','viatico'].forEach(function(f){ if(pv[f]!=null){ var bo=f==='basico'?(bonoMensualDe(c.ag,c.cat)||0):0; mj[f]=r2((pv[f]+bo)*(1+mj.aumento/100)-bo); var inp=$('[data-f="'+f+'"][data-i="'+j+'"]',adm); if(inp) inp.value=plain(toC(mj[f])); } }); } }
     okSave(); updateHints(); renderChrome(); fillFromAgreement(false); renderAll(); return; }
   if(d.cb){ p=parseAR(t.value); if(p.error||(p.value!=null&&p.value<0)) return; markBad(t,false); c.cat.bonoMensual=p.empty?null:r2(p.value); okSave(); renderChrome(); renderAll(); return; }
   if(d.b){ p=parseAR(t.value); if(p.error||(p.value!=null&&p.value<0)) return; markBad(t,false); c.ag.bonos[d.b]=p.empty?null:r2(p.value); okSave(); updateHints(); renderChrome(); renderAll(); }
