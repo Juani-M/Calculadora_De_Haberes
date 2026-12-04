@@ -464,7 +464,9 @@ function renderResumen(){
     kpi('Próximo aumento previsto','Revisión',rev?'Por inflación, prevista para '+mesLabel(rev.mes)+'. El porcentaje no está definido.':'No hay más aumentos cargados');
   var via=tieneViatico(c.cat)?kpi('Viático diario',cur?money(toC(cur.viatico)):'—',cur?mesLabel(cur.clave):''):kpi('Viático diario','No corresponde','La escala no incluye viático para esta categoría');
   var bon=kpi('Bono mensual no remunerativo',bonoMensualDe(c.ag,c.cat)!=null?money(toC(bonoMensualDe(c.ag,c.cat))):'—',pb?'Próximo cobro: '+fechaLarga(pb.fecha):'Sin fechas pendientes');
-  var nex=kpi('Próxima fecha de pago',pp?fechaLarga(pp.fecha):'Sin fechas pendientes',pp?esc(pp.items.map(function(p){return p.concepto||TIPOS[p.tipo];}).join(' · '))+' · '+enDias(diffDias(c.today,pp.fecha)):'','next');
+  var amtP=function(p){return p.tipo==='bono_mensual'?bonoMensualDe(c.ag,c.cat):p.tipo==='bono_compensador'?c.ag.bonos.compensador:null;};
+  var totDia=pp?pp.items.reduce(function(a,p){var v=amtP(p);return (a===null||v==null)?null:a+toC(v);},0):null;
+  var nex=kpi('Próxima fecha de pago',pp?fechaLarga(pp.fecha):'Sin fechas pendientes',pp?esc(pp.items.map(function(p){return p.concepto||TIPOS[p.tipo];}).join(' · '))+' · '+enDias(diffDias(c.today,pp.fecha))+(totDia!=null?' · Cobrás '+money(totDia):''):'','next');
   var prox4=pagosOrd(c.ag).filter(function(p){return (p.fecha||p.mes+'-31')>=c.today;}).slice(0,4).map(function(p){return payRow(p,c.ag,pp,c.today);}).join('')||'<p class="note">No quedan pagos pendientes.</p>';
   el.innerHTML='<div class="kpi-grid">'+lead+'<div class="kpi-stack">'+ult+prox+'</div>'+via+bon+nex+'</div>'+
    '<div class="sec two"><div><h3>Próximos pagos</h3>'+prox4+'</div><div class="cta"><h3>Calculá tu sueldo</h3><p>Elegí el mes, cargá tu antigüedad y tus servicios y mirá cuánto cobrarías, con medio aguinaldo, viáticos y bonos.</p><button type="button" class="btn" data-go="calculadora">Ir a la calculadora</button></div></div>';
