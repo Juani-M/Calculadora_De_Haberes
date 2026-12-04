@@ -47,6 +47,18 @@ h1,h2,h3,h4,p{margin:0}
 .catline #catline{font-weight:600;color:var(--ink)}
 .catpick{margin-bottom:6px;max-width:560px}
 .catpick label{display:block;font:700 15px var(--f-body);margin-bottom:8px}
+.calc-left{display:grid;gap:16px;min-width:0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;margin:12px 0 16px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.tabs button{min-width:0;min-height:44px;padding:6px 8px;background:#fff;border:0;font:600 14px/1.25 var(--f-body);color:var(--ink-2);cursor:pointer}
+.tabs button+button{border-left:1px solid var(--line)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+.tabs button:focus-visible{outline:2px solid var(--red);outline-offset:-3px}
+.cnt{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--surface-2);color:var(--ink);font-size:12px;margin-left:4px;text-align:center}
+.cnt:empty{display:none}
+.tabs button[aria-selected="true"] .cnt{background:#fff}
+.xsum{margin-top:6px;background:#fff;border-radius:8px;padding:6px 14px}
+.extras h3{font-size:18px}
+.extras [role="tabpanel"] .field{margin-bottom:10px}
 .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
 .nav .wrap::-webkit-scrollbar{display:none}
@@ -226,6 +238,7 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
     <h2>Calculadora de haberes</h2>
     <p class="lede">Elegí el mes, cargá tus años de antigüedad (escalafón) y la cantidad de servicios. El total se actualiza mientras escribís.</p>
     <div class="calc-grid">
+      <div class="calc-left">
       <form class="panel" id="calc-form" novalidate autocomplete="off">
         <div class="field"><label for="in-mes">Mes de liquidación</label><select id="in-mes"></select></div>
         <div class="field"><label for="in-cat">Categoría laboral</label><select id="in-cat"></select></div>
@@ -246,6 +259,23 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
           <p class="hint" id="h-viatico"></p><p class="err" id="e-viatico" role="alert"></p>
         </div>
       </form>
+      <section class="panel extras" id="extras" aria-labelledby="ex-title">
+        <h3 id="ex-title">Feriados y horas extras</h3>
+        <p class="hint">Se cargan a mano para el mes elegido y se suman al sueldo bruto remunerativo.</p>
+        <div class="tabs" role="tablist" aria-label="Feriados y horas extras">
+          <button type="button" role="tab" id="tab-fer" data-xt="fer" aria-selected="true" aria-controls="pn-fer">Feriados trabajados <span class="cnt" id="cnt-fer"></span></button>
+          <button type="button" role="tab" id="tab-hx" data-xt="hx" aria-selected="false" aria-controls="pn-hx" tabindex="-1">Horas extras <span class="cnt" id="cnt-hx"></span></button>
+        </div>
+        <div role="tabpanel" id="pn-fer" aria-labelledby="tab-fer">
+          <div class="field"><label for="in-fer">Cantidad de feriados trabajados</label><input id="in-fer" inputmode="numeric" placeholder="0" aria-describedby="h-fer e-fer"><p class="hint" id="h-fer">Cada feriado trabajado se computa como 8 horas y se paga una vez más (recargo del 100 %), porque la jornada normal de ese día ya está en el sueldo básico.</p><p class="err" id="e-fer" role="alert"></p></div>
+          <div class="xsum" id="xs-fer"></div>
+        </div>
+        <div role="tabpanel" id="pn-hx" aria-labelledby="tab-hx" hidden>
+          <div class="field"><label for="in-hx">Cantidad de horas extras del mes</label><input id="in-hx" inputmode="decimal" placeholder="0" aria-describedby="h-hx e-hx"><p class="hint" id="h-hx">Ingresá las horas como número (12,5) o como horas y minutos, igual que en el recibo (8:12). El escalafón también se calcula sobre las horas extras.</p><p class="err" id="e-hx" role="alert"></p></div>
+          <div class="xsum" id="xs-hx"></div>
+        </div>
+      </section>
+      </div>
       <div id="calc-out" aria-live="polite"></div>
     </div>
   </section>
@@ -296,6 +326,7 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
 /* ===== 1. DATOS ORIGINALES (referencia histórica, solo lectura) ===== */
 var DESCUENTO_LEY = 19; // fijo: no existe ningún control para modificarlo
 var ESCALAFON_POR_ANIO = 1; // % del básico por cada año de antigüedad; fijo
+var HORAS_MES = 192, HORAS_FERIADO = 8, RECARGO_FERIADO = 1, RECARGO_EXTRA = 1.5; // fijos: divisor del valor hora, horas por feriado y recargos
 function deepFreeze(o){ Object.getOwnPropertyNames(o).forEach(function(k){ if(o[k]&&typeof o[k]==='object') deepFreeze(o[k]); }); return Object.freeze(o); }
 var AUMENTOS=[2.2,2.2,2.0,2.0,2.0], CLAVES=['2026-11','2026-12','2027-01','2027-02','2027-03'];
 /* Cada categoría parte del último valor cobrado (octubre 2026, escala anterior) y aplica los aumentos acumulativos del acuerdo. */
@@ -379,7 +410,14 @@ function parseAR(raw){
 function liquidar(i){
   // i: {basicoC, escC, servicios, viaticoC, sac, bonoMensual:bool, bonoComp:bool, bonoMensualC, bonoCompC}
   var L={basico:i.basicoC, esc:i.escC};
-  L.bruto=(L.basico!=null&&L.esc!=null)?L.basico+L.esc:null;
+  L.escBase=i.escC;
+  L.base=(L.basico!=null&&L.escBase!=null)?L.basico+L.escBase:null;
+  var fh=i.feriadoHoras||0, xh=i.extraHoras||0;
+  L.feriados=fh>0?(L.base!=null?Math.round(L.base*fh*RECARGO_FERIADO/HORAS_MES):null):0;
+  L.extras=xh>0?(L.base!=null?Math.round(L.base*xh*RECARGO_EXTRA/HORAS_MES):null):0;
+  /* El escalafón se aplica sobre el básico y sobre las horas extras (no sobre feriados), como en el recibo de sueldo */
+  L.esc=(L.base!=null&&L.extras!=null&&i.escPct!=null)?Math.round((L.basico+L.extras)*i.escPct/100):null;
+  L.bruto=(L.esc!=null&&L.feriados!=null)?L.basico+L.esc+L.feriados+L.extras:null;
   L.descLey=L.bruto!=null?Math.round(L.bruto*DESCUENTO_LEY/100):null;
   L.neto=L.bruto!=null?L.bruto-L.descLey:null;
   if(i.sac){ L.sacBruto=L.bruto!=null?Math.round(L.bruto/2):null; L.sacDesc=L.sacBruto!=null?Math.round(L.sacBruto*DESCUENTO_LEY/100):null; L.sacNeto=L.sacBruto!=null?L.sacBruto-L.sacDesc:null; }
@@ -420,10 +458,13 @@ function loadCfg(){
 }
 var cfg=loadCfg();
 var sv=safeGet(LS_CALC)||{};
-var calc={mes:null,escRaw:String(sv.aniosRaw||''),servRaw:String(sv.servRaw||''),retroServ:String(sv.retroServ||''),retroViat:String(sv.retroViat||'')};
+function cleanXs(o){ var r={fer:{},hx:{}}; if(!o||typeof o!=='object') return r;
+  ['fer','hx'].forEach(function(k){ var m=o[k]; if(!m||typeof m!=='object') return; Object.keys(m).forEach(function(mes){ if(validKey(mes)&&typeof m[mes]==='string') r[k][mes]=m[mes]; }); });
+  return r; }
+var calc={xs:cleanXs(sv.xs),mes:null,escRaw:String(sv.aniosRaw||''),servRaw:String(sv.servRaw||''),retroServ:String(sv.retroServ||''),retroViat:String(sv.retroViat||'')};
 var ed={basico:false,viatico:false};
 function saveCfg(){safeSet(LS_CFG,cfg);}
-function saveCalc(){safeSet(LS_CALC,{aniosRaw:calc.escRaw,servRaw:calc.servRaw,retroServ:calc.retroServ,retroViat:calc.retroViat});}
+function saveCalc(){safeSet(LS_CALC,{xs:calc.xs,aniosRaw:calc.escRaw,servRaw:calc.servRaw,retroServ:calc.retroServ,retroViat:calc.retroViat});}
 function activeAg(){return cfg.agreements.filter(function(a){return a.id===cfg.activeId;})[0];}
 function activeCat(ag){return ag.categorias.filter(function(c){return c.id===cfg.catId;})[0]||ag.categorias[0]||null;}
 function ctx(){var ag=activeAg(), cat=activeCat(ag); return {ag:ag,cat:cat,meses:cat?cat.meses:[],today:hoyISO()};}
@@ -574,13 +615,17 @@ function calcState(ag,mes){
   var inp={anios:yrs,basicoC:b.c,escC:escC,servicios:sv,viaticoC:noVia?0:v.c,sac:!!mes.sac,bonoMensual:tiene(ag,'bono_mensual',mes.clave),bonoComp:tiene(ag,'bono_compensador',mes.clave),bonoMensualC:toC(bonoMensualDe(ag,cat)),bonoCompC:toC(ag.bonos.compensador)};
   if(inp.bonoMensual&&inp.bonoMensualC==null) miss.push('Importe del bono mensual (revisá la configuración)');
   if(inp.bonoComp&&inp.bonoCompC==null) miss.push('Importe del bono compensador (revisá la configuración)');
+  var fr=$('#in-fer').value.trim(), hr=$('#in-hx').value.trim(), nF=0, hX=0;
+  if(fr!==''){ if(!/^\d+$/.test(fr)) errs.fer='Ingresá un número entero de feriados, sin decimales.'; else if(+fr>31) errs.fer='Revisá el dato: un mes no tiene tantos feriados.'; else nF=+fr; }
+  if(hr!==''){ var ph=parseHoras(hr); if(ph.error||ph.value<0) errs.hx=(ph.error==='minutos')?'Los minutos deben ser menores a 60.':'Ingresá las horas como número (por ejemplo 12,5) o como horas y minutos (por ejemplo 8:12).'; else if(ph.value>200) errs.hx='Revisá el dato: es demasiado alto para un mes.'; else hX=ph.value; }
+  inp.feriados=nF; inp.feriadoHoras=nF*HORAS_FERIADO; inp.extraHoras=hX; inp.escPct=(yrs!==''&&/^\d+$/.test(yrs))?(+yrs)*ESCALAFON_POR_ANIO:null;
   var L=liquidar(inp), hasErr=Object.keys(errs).length>0;
   if(hasErr) L.total=null;
   return {L:L,inp:inp,noVia:noVia,errs:errs,miss:miss,ok:!hasErr&&miss.length===0&&L.total!=null,warn:(sv!=null&&sv>31)};
 }
 function buildMsg(r,mes,ag,cat){
   var L=r.L, t=[], neg=function(c){return '-'+money(c);};
-  t.push('*CROCANTIA | '+ag.nombre+'*','Liquidación estimada: *'+mesLabel(mes.clave)+'*',cat.nombre,'','*Sueldo*','Sueldo básico: '+money(L.basico),'Escalafón ('+r.inp.anios+' años × '+ESCALAFON_POR_ANIO+' %): '+money(L.esc),'Bruto remunerativo: '+money(L.bruto),'Descuentos de ley ('+DESCUENTO_LEY+' %): '+neg(L.descLey),'Sueldo neto: '+money(L.neto));
+  t.push('*CROCANTIA | '+ag.nombre+'*','Liquidación estimada: *'+mesLabel(mes.clave)+'*',cat.nombre,'','*Sueldo*','Sueldo básico: '+money(L.basico),'Escalafón ('+r.inp.anios+' años × '+ESCALAFON_POR_ANIO+' %): '+money(L.esc),(r.inp.feriados>0?'Feriados trabajados ('+r.inp.feriados+'): '+money(L.feriados)+'\n':'')+(r.inp.extraHoras>0?'Horas extras al 50 % ('+fmtHM(r.inp.extraHoras)+' h): '+money(L.extras)+'\n':'')+'Bruto remunerativo: '+money(L.bruto),'Descuentos de ley ('+DESCUENTO_LEY+' %): '+neg(L.descLey),'Sueldo neto: '+money(L.neto));
   if(r.inp.sac) t.push('','*Medio aguinaldo (SAC)*','SAC bruto: '+money(L.sacBruto),'Descuentos del SAC ('+DESCUENTO_LEY+' %): '+neg(L.sacDesc),'SAC neto: '+money(L.sacNeto));
   t.push('','*No remunerativo*');
   if(!r.noVia) t.push('Viáticos ('+r.inp.servicios+' × '+money(r.inp.viaticoC)+'): '+money(L.viaticos));
@@ -591,23 +636,24 @@ function buildMsg(r,mes,ag,cat){
 }
 var lastMsg='';
 function renderCalcResults(){
+  ensureExtras();
   var c=ctx(), out=$('#calc-out'), mes=curMes();
   if(!mes){ out.innerHTML='<div class="empty">Elegí un mes con valores cargados para ver la liquidación.</div>'; return; }
   var r=calcState(c.ag,mes), L=r.L, I=r.inp;
-  ['basico','esc','serv','viatico'].forEach(function(k){setErr(k,r.errs[k]);});
+  ['basico','esc','serv','viatico','fer','hx'].forEach(function(k){setErr(k,r.errs[k]);});
   var hb=$('#h-basico'), hv=$('#h-viatico'), pe=parseAR($('#in-esc').value);
   hb.innerHTML=ed.basico?'Modificaste el valor del acuerdo ('+money(toC(mes.basico))+'). <button type="button" class="link" data-reset="basico">Usar el del acuerdo</button>':'Valor del acuerdo para '+mesLabel(mes.clave)+'.';
   hv.innerHTML=!tieneViatico(c.cat)&&!ed.viatico?'La escala no incluye viático para esta categoría. Dejalo vacío si no te corresponde; si cobrás viáticos, ingresá el valor diario y los servicios.':ed.viatico?'Modificaste el valor del acuerdo ('+money(toC(mes.viatico))+'). <button type="button" class="link" data-reset="viatico">Usar el del acuerdo</button>':'Valor del acuerdo para '+mesLabel(mes.clave)+'.';
-  $('#h-esc').textContent='El adicional es el '+ESCALAFON_POR_ANIO+' % del sueldo básico por cada año. Si no tenés, ingresá 0.'+(L.esc!=null?' Equivale a '+money(L.esc)+'.':'');
+  $('#h-esc').textContent='El adicional es el '+ESCALAFON_POR_ANIO+' % del sueldo básico por cada año. Si no tenés, ingresá 0.'+(L.escBase!=null?' Equivale a '+money(L.escBase)+'.':'');
   $('#h-serv').textContent=r.warn?'El viático es diario: revisá que no supere los días del mes.':'Un viático por cada servicio realizado.';
   var na=function(c2){return c2==null?'<span class="na">—</span>':money(c2);};
   var neg=function(c2){return c2==null?'<span class="na">—</span>':'−'+money(c2);};
   var row=function(l,how,v,cls){return '<div class="ln '+(cls||'')+'"><dt>'+l+(how?'<small>'+how+'</small>':'')+'</dt><dd'+(cls&&cls.indexOf('neg')>=0?' class="neg"':'')+'>'+v+'</dd></div>';};
   var h='<h3 style="margin-bottom:12px">Liquidación estimada · '+mesLabel(mes.clave)+'</h3>';
   if(!r.ok&&(r.miss.length||Object.keys(r.errs).length)) h+='<div class="miss">'+(Object.keys(r.errs).length?'Corregí los campos marcados.':'Falta completar: '+r.miss.join(', ')+'.')+'</div>';
-  h+='<section class="grp"><header><h4>Conceptos remunerativos</h4><span class="tag">Base del descuento de ley</span></header><dl>'+row('Sueldo básico','Valor del mes',na(L.basico))+row('Adicional por escalafón','Años × '+ESCALAFON_POR_ANIO+' % × básico',na(L.esc))+row('Sueldo bruto remunerativo','Básico + escalafón',na(L.bruto),'strong')+'</dl></section>';
+  h+='<section class="grp"><header><h4>Conceptos remunerativos</h4><span class="tag">Base del descuento de ley</span></header><dl>'+row('Sueldo básico','Valor del mes',na(L.basico))+row('Adicional por escalafón','Años × '+ESCALAFON_POR_ANIO+' % × '+(I.extraHoras>0?'(básico + horas extras)':'básico'),na(L.esc))+(I.feriados>0?row('Feriados trabajados',I.feriados+(I.feriados===1?' feriado':' feriados')+' × '+HORAS_FERIADO+' h × valor hora (recargo del 100 %)',na(L.feriados)):'')+(I.extraHoras>0?row('Horas extras al 50 %',fmtHM(I.extraHoras)+' h × valor hora × 1,5',na(L.extras)):'')+row('Sueldo bruto remunerativo','Básico + escalafón'+(I.feriados>0?' + feriados':'')+(I.extraHoras>0?' + horas extras':''),na(L.bruto),'strong')+'</dl></section>';
   h+='<section class="grp desc"><header><h4>Descuentos</h4><span class="tag">Se restan del bruto</span></header><dl>'+row('Descuentos de ley ('+DESCUENTO_LEY+' %)','Bruto × '+DESCUENTO_LEY+' %',neg(L.descLey),'neg')+row('Sueldo neto estimado','Bruto × '+(100-DESCUENTO_LEY)+' %',na(L.neto),'strong res')+'</dl></section>';
-  if(I.sac) h+='<section class="grp desc"><header><h4>Medio aguinaldo (SAC)</h4><span class="tag">Aparte del sueldo mensual</span></header><dl>'+row('Medio aguinaldo bruto','(Básico + escalafón) ÷ 2',na(L.sacBruto))+row('Descuentos del SAC ('+DESCUENTO_LEY+' %)','SAC bruto × '+DESCUENTO_LEY+' %',neg(L.sacDesc),'neg')+row('Medio aguinaldo neto','SAC bruto × '+(100-DESCUENTO_LEY)+' %',na(L.sacNeto),'strong res')+'</dl></section>';
+  if(I.sac) h+='<section class="grp desc"><header><h4>Medio aguinaldo (SAC)</h4><span class="tag">Aparte del sueldo mensual</span></header><dl>'+row('Medio aguinaldo bruto','(Sueldo bruto remunerativo) ÷ 2'+((I.feriados>0||I.extraHoras>0)?', con feriados y horas extras':''),na(L.sacBruto))+row('Descuentos del SAC ('+DESCUENTO_LEY+' %)','SAC bruto × '+DESCUENTO_LEY+' %',neg(L.sacDesc),'neg')+row('Medio aguinaldo neto','SAC bruto × '+(100-DESCUENTO_LEY)+' %',na(L.sacNeto),'strong res')+'</dl></section>';
   h+='<section class="grp nrem"><header><h4>Conceptos no remunerativos</h4><span class="tag">Sin descuento</span></header><dl>'+row('Total de viáticos',r.noVia?'Sin viático en esta categoría':I.servicios!=null&&I.viaticoC!=null?I.servicios+' × '+money(I.viaticoC):'Viático diario × servicios',na(L.viaticos));
   if(I.bonoMensual) h+=row('Bono mensual no remunerativo','Corresponde a '+mesLabel(mes.clave),na(L.bonoM));
   if(I.bonoComp) h+=row('Bono compensador de aguinaldo','Solo en este pago',na(L.bonoC));
@@ -616,8 +662,10 @@ function renderCalcResults(){
   h+='<section class="total"><p class="t-l">Total estimado a cobrar</p><p class="t-v">'+(L.total!=null?money(L.total):'—')+'</p><p class="t-f">'+fm.join(' + ')+'</p>'+(L.total==null?'<p class="t-m">Completá los datos para ver el total.</p>':'')+'</section>';
   if(r.ok){ lastMsg=buildMsg(r,mes,c.ag,c.cat); h+='<div class="actions"><a class="btn" id="wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text='+encodeURIComponent(lastMsg)+'">Compartir por WhatsApp</a><button type="button" class="btn ghost" id="copy">Copiar resumen</button></div><p class="hint" id="copy-msg" role="status"></p>'; }
   else { lastMsg=''; h+='<div class="actions"><span class="btn" aria-disabled="true">Compartir por WhatsApp</span></div>'; }
+  if(I.sac) h+='<p class="note">El medio aguinaldo toma la remuneración de este mes. Si tu mejor mes del semestre fue otro, el importe de tu recibo puede diferir.</p>';
   h+='<p class="note">Estimación orientativa. La liquidación oficial puede presentar diferencias según los conceptos y descuentos particulares de cada trabajador.</p>';
   out.innerHTML=h;
+  updateExtraSummary(r);
 }
 
 /* ===== 7. ADMINISTRACIÓN ===== */
@@ -759,6 +807,41 @@ adm.addEventListener('change',function(e){
     if(d.pf==='fecha'){ pg.fecha=parseISO(t.value)?t.value:null; }
     if(d.pf==='mes'){ pg.mes=validKey(t.value)?t.value:null; }
     afterConfig(false); }
+});
+
+/* ===== 8b. FERIADOS TRABAJADOS Y HORAS EXTRAS ===== */
+function fmtH(n){return String(Math.round(n*100)/100).replace('.',',');}
+function fmtHM(n){var t=Math.round(n*60); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
+function parseHoras(raw){ var m=/^(\d+):(\d{1,2})$/.exec(String(raw).replace(/\s/g,'')); if(m){ if(+m[2]>=60) return {error:'minutos'}; return {value:+m[1]+(+m[2])/60}; } return parseAR(raw); }
+var xKey='';
+function xGet(k){var m=calc.mes; return (m&&calc.xs[k][m])?calc.xs[k][m]:'';}
+function ensureExtras(){ var k=String(calc.mes); if(k!==xKey){ xKey=k; $('#in-fer').value=xGet('fer'); $('#in-hx').value=xGet('hx'); } }
+function updateExtraSummary(r){
+  var L=r.L, I=r.inp, base=L.base, nf=I.feriados||0, hx=I.extraHoras||0;
+  var vh=base!=null?money(Math.round(base/HORAS_MES)):'—';
+  var vhx=base!=null?money(Math.round(base*RECARGO_EXTRA/HORAS_MES)):'—';
+  var miss=base==null?'<p class="hint">Completá el sueldo básico y los años de antigüedad para calcular el importe.</p>':'';
+  $('#cnt-fer').textContent=nf>0?String(nf):'';
+  $('#cnt-hx').textContent=hx>0?fmtHM(hx)+' h':'';
+  $('#xs-fer').innerHTML='<dl><div class="ln"><dt>Valor hora<small>Sueldo básico × (1 + % escalafón) ÷ 192</small></dt><dd>'+vh+'</dd></div>'+
+    '<div class="ln"><dt>Horas computadas<small>Cada feriado trabajado = '+HORAS_FERIADO+' horas</small></dt><dd>'+nf+' × '+HORAS_FERIADO+' = '+fmtH(nf*HORAS_FERIADO)+' h</dd></div>'+
+    '<div class="ln strong"><dt>Feriados trabajados<small>Horas × valor hora × 1 (recargo del 100 %)</small></dt><dd>'+(nf>0?(L.feriados!=null?money(L.feriados):'—'):money(0))+'</dd></div></dl>'+miss;
+  $('#xs-hx').innerHTML='<dl><div class="ln"><dt>Valor hora<small>Sueldo básico × (1 + % escalafón) ÷ 192</small></dt><dd>'+vh+'</dd></div>'+
+    '<div class="ln"><dt>Valor hora extra al 50 %<small>Valor hora × 1,5</small></dt><dd>'+vhx+'</dd></div>'+
+    '<div class="ln"><dt>Horas extras<small>Horas y minutos</small></dt><dd>'+fmtHM(hx)+' h</dd></div>'+
+    (hx>0&&L.esc!=null&&L.escBase!=null?'<div class="ln"><dt>Escalafón sobre las horas extras<small>Se suma en Adicional por escalafón</small></dt><dd>'+money(L.esc-L.escBase)+'</dd></div>':'')+
+    '<div class="ln strong"><dt>Horas extras al 50 %<small>'+fmtHM(hx)+' h × valor hora × 1,5</small></dt><dd>'+(hx>0?(L.extras!=null?money(L.extras):'—'):money(0))+'</dd></div></dl>'+miss;
+}
+function selectXTab(k){
+  ['fer','hx'].forEach(function(x){ var on=x===k; $('#tab-'+x).setAttribute('aria-selected',on?'true':'false'); $('#tab-'+x).tabIndex=on?0:-1; $('#pn-'+x).hidden=!on; });
+}
+['fer','hx'].forEach(function(k){
+  $('#in-'+k).addEventListener('input',function(e){ if(!calc.mes) return; calc.xs[k][calc.mes]=e.target.value; saveCalc(); renderCalcResults(); });
+});
+$('#extras .tabs').addEventListener('click',function(e){ var t=e.target.closest('[role="tab"]'); if(t) selectXTab(t.dataset.xt); });
+$('#extras .tabs').addEventListener('keydown',function(e){
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return;
+  var k=$('#tab-fer').getAttribute('aria-selected')==='true'?'hx':'fer'; selectXTab(k); $('#tab-'+k).focus(); e.preventDefault();
 });
 
 /* ===== 9. INICIO ===== */
