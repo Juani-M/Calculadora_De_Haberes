@@ -43,6 +43,10 @@ h1,h2,h3,h4,p{margin:0}
 .title{font:700 clamp(20px,3.4vw,27px)/1.15 var(--f-display);letter-spacing:-.01em;margin-top:2px}
 .picks{display:flex;gap:8px;flex-wrap:wrap;flex:0 1 400px;min-width:0}
 .picks select{text-overflow:ellipsis}
+.catline{margin:4px 0 0;font-size:14px;color:var(--ink-2)}
+.catline #catline{font-weight:600;color:var(--ink)}
+.catpick{margin-bottom:6px;max-width:560px}
+.catpick label{display:block;font:700 15px var(--f-body);margin-bottom:8px}
 .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
 .nav .wrap::-webkit-scrollbar{display:none}
@@ -186,6 +190,7 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
     <div>
       <p class="brand">Crocantia</p>
       <h1 class="title" id="app-title">Acuerdo Salarial 2026-2027</h1>
+      <p class="catline"><span id="catline"></span> <button type="button" class="link" data-go="resumen">Cambiar</button></p>
     </div>
     <div class="picks" id="picks"></div>
   </div>
@@ -197,16 +202,15 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
     <a href="#calculadora" data-v="calculadora">Calculadora de haberes</a>
     <a href="#bonos" data-v="bonos">Bonos y pagos especiales</a>
     <a href="#calendario" data-v="calendario">Calendario de pagos</a>
-    <a href="#acuerdo" data-v="acuerdo">Información del acuerdo</a>
   </div>
 </nav>
 <main class="wrap">
   <div class="banner" id="banner" hidden>Estás usando valores modificados del acuerdo en este dispositivo. <button type="button" class="link" data-act="goto-config">Ver configuración</button></div>
 
   <section class="view" id="v-resumen" hidden>
-    <p class="eyebrow" id="r-cat"></p>
     <h2>Resumen general</h2>
-    <p class="lede">Los valores vigentes se calculan según la fecha de hoy. Para saber cuánto cobrarías en un mes, usá la calculadora.</p>
+    <div class="panel catpick"><label for="sel-cat-r">Elegí tu categoría</label><select id="sel-cat-r"></select><p class="hint">Toda la aplicación (evolución, calculadora, bonos y calendario) se ajusta a la categoría que elijas. Queda guardada en este dispositivo.</p></div>
+    <p class="lede" style="margin-top:16px">Los valores vigentes se calculan según la fecha de hoy. Para saber cuánto cobrarías en un mes, usá la calculadora.</p>
     <div id="resumen-body"></div>
   </section>
 
@@ -258,14 +262,6 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
     <h2>Calendario de pagos</h2>
     <p class="lede">Todas las fechas de pago y vencimientos del acuerdo, en orden cronológico.</p>
     <div id="calendario-body"></div>
-  </section>
-
-  <section class="view" id="v-acuerdo" hidden>
-    <p class="eyebrow">Condiciones</p>
-    <h2>Información del acuerdo</h2>
-    <p class="lede">Qué se acordó, cómo se calcula cada importe y cómo funciona la revisión por inflación.</p>
-    <dl class="facts" id="info-facts"></dl>
-
     <div class="sec">
       <h3>Cláusula de revisión por inflación</h3>
       <p class="quote">Si la inflación acumulada entre noviembre de 2026 y marzo de 2027 supera la recomposición salarial acordada, se ajustará la diferencia en abril de 2027.</p>
@@ -274,20 +270,15 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
         <p id="clausula-extra" class="note"></p>
       </div>
     </div>
+  </section>
 
-    <div class="sec">
-      <h3>Cómo se calcula</h3>
-      <ul class="formulas">
-        <li><b>Sueldo bruto remunerativo</b> = sueldo básico + adicional por escalafón.</li>
-        <li><b>Adicional por escalafón</b> = sueldo básico × 1 % × años de antigüedad.</li>
-        <li><b>Descuentos de ley</b> = sueldo bruto × 19 %. Es un valor fijo.</li>
-        <li><b>Sueldo neto estimado</b> = sueldo bruto × 81 %.</li>
-        <li><b>Medio aguinaldo (SAC) de diciembre</b> = (básico + escalafón de diciembre) ÷ 2, con el mismo descuento del 19 %.</li>
-        <li><b>Viáticos</b> = viático diario × cantidad de servicios. No llevan descuento.</li>
-        <li><b>Bonos</b> no remunerativos: no llevan descuento.</li>
-        <li><b>Total estimado a cobrar</b> = sueldo neto + SAC neto + viáticos + bono mensual + bono compensador de aguinaldo.</li>
-      </ul>
-    </div>
+  <section class="view" id="v-acuerdo" hidden>
+    <p class="eyebrow">Uso interno</p>
+    <h2>Configuración</h2>
+    <p class="lede">Valores del acuerdo y de cada categoría. Esta pantalla no está en el menú.</p>
+    <dl class="facts" id="info-facts"></dl>
+
+
 
     <details class="cfg" id="cfg-details">
       <summary>Configuración de valores</summary>
@@ -463,7 +454,7 @@ function payRow(p,ag,pp,today){
   return '<div class="cal-r '+(isNext?'next':'')+(past?' past':'')+'"><div class="cal-d">'+blk+'</div><div><p class="cal-t">'+esc(p.concepto||TIPOS[p.tipo])+(isNext?' <span class="pill red">Próxima fecha</span>':'')+(past?' <span class="pill">Fecha pasada</span>':'')+'</p><p class="cal-s">'+when+'</p><p class="cal-s">'+payAmount(p,ag)+'</p></div></div>';
 }
 function renderResumen(){
-  var c=ctx(), el=$('#resumen-body'); $('#r-cat').textContent=c.cat?c.cat.nombre:'';
+  var c=ctx(), el=$('#resumen-body');
   if(!c.cat||!c.meses.length){el.innerHTML=emptyMsg();return;}
   var vi=vigenteIdx(c.meses,c.today), cur=vi>=0?c.meses[vi]:null, nxt=c.meses[vi+1]||null;
   var pp=proximoPago(c.ag,c.today), pb=proximoDe(c.ag,'bono_mensual',c.today), rev=c.ag.pagos.filter(function(p){return p.tipo==='revision'&&p.mes;})[0];
@@ -681,7 +672,7 @@ function renderChrome(){
   var c=ctx(); $('#app-title').textContent=c.ag.nombre; document.title='CROCANTIA | '+c.ag.nombre;
   var h='';
   if(cfg.agreements.length>1) h+='<label class="sr" for="sel-ag">Acuerdo</label><select id="sel-ag">'+cfg.agreements.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===c.ag.id?' selected':'')+'>'+esc(a.nombre)+'</option>';}).join('')+'</select>';
-  if(c.ag.categorias.length>1) h+='<label class="sr" for="sel-cat">Categoría</label><select id="sel-cat">'+catOptions(c.ag,c.cat&&c.cat.id)+'</select>';
+  $('#sel-cat-r').innerHTML=catOptions(c.ag,c.cat&&c.cat.id); $('#catline').textContent=c.cat?(c.cat.grupo?c.cat.grupo+' · ':'')+c.cat.nombre:'Sin categoría';
   $('#picks').innerHTML=h; $('#banner').hidden=!isModified(c.ag);
 }
 
@@ -720,6 +711,7 @@ document.addEventListener('click',function(e){
 /* calculadora */
 $('#calc-form').addEventListener('submit',function(e){e.preventDefault();});
 $('#in-mes').addEventListener('change',function(e){calc.mes=e.target.value; fillFromAgreement(true); renderCalcResults();});
+$('#sel-cat-r').addEventListener('change',function(e){cfg.catId=e.target.value; calc.mes=null; afterConfig(true);});
 $('#in-cat').addEventListener('change',function(e){cfg.catId=e.target.value; calc.mes=null; afterConfig(true);});
 $('#in-esc').addEventListener('input',function(e){calc.escRaw=e.target.value; saveCalc(); syncEsc('calc'); renderCalcResults();});
 $('#in-serv').addEventListener('input',function(e){calc.servRaw=e.target.value; saveCalc(); syncEsc('serv'); renderCalcResults();});
@@ -733,7 +725,7 @@ $('#calc-out').addEventListener('click',function(e){
 /* bonos: calculadora de retroactivo */
 $('#bonos-body').addEventListener('input',function(e){ if(e.target.id==='in-rserv'){calc.retroServ=e.target.value;} else if(e.target.id==='in-rviat'){calc.retroViat=e.target.value;} else return; saveCalc(); renderRetro(); });
 /* header */
-$('#picks').addEventListener('change',function(e){ if(e.target.id==='sel-cat'){ cfg.catId=e.target.value; calc.mes=null; afterConfig(true); return; } if(e.target.id!=='sel-ag') return; cfg.activeId=e.target.value; var a=activeAg(); cfg.catId=a.categorias[0]?a.categorias[0].id:null; calc.mes=null; afterConfig(true); });
+$('#picks').addEventListener('change',function(e){ if(e.target.id!=='sel-ag') return; cfg.activeId=e.target.value; var a=activeAg(); cfg.catId=a.categorias[0]?a.categorias[0].id:null; calc.mes=null; afterConfig(true); });
 /* administración */
 var adm=$('#admin');
 function markBad(t,bad){ t.classList.toggle('invalid',bad); $('#admin-status').textContent=$$('.invalid',adm).length?'Hay valores inválidos sin guardar: revisá los campos marcados.':(storageOk?'':$('#admin-status').textContent); }
