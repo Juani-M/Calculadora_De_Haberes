@@ -433,7 +433,7 @@ function tieneViatico(cat){return !!cat&&cat.meses.some(function(m){return m.via
 function catOptions(ag,sel){var h='',g=null; ag.categorias.forEach(function(x){ if(x.grupo&&x.grupo!==g){ if(g!==null) h+='</optgroup>'; h+='<optgroup label="'+esc(x.grupo)+'">'; g=x.grupo; } h+='<option value="'+esc(x.id)+'"'+(x.id===sel?' selected':'')+'>'+esc(x.nombre)+'</option>'; }); if(g!==null) h+='</optgroup>'; return h;}
 function sig(a){return JSON.stringify(sanitizeAg(a));}
 function isModified(ag){var o=ORIGINAL.filter(function(x){return x.id===ag.id;})[0]; return !!o&&sig(ag)!==sig(o);}
-function pagosOrd(ag){return ag.pagos.map(function(p){return {id:p.id,tipo:p.tipo,concepto:p.concepto,fecha:p.fecha,mes:p.mes,key:p.fecha||(p.mes?p.mes+'-01':null)};}).filter(function(p){return p.key;}).sort(function(a,b){return a.key<b.key?-1:a.key>b.key?1:0;});}
+function pagosOrd(ag){return ag.pagos.map(function(p){return {id:p.id,tipo:p.tipo,concepto:p.concepto,fecha:p.fecha,mes:p.mes,key:p.fecha||(p.mes?p.mes+'-01':null)};}).filter(function(p){return p.key&&(p.tipo!=='retro_viaticos'||tieneViatico(activeCat(ag)));}).sort(function(a,b){return a.key<b.key?-1:a.key>b.key?1:0;});}
 function proximoPago(ag,today){var l=pagosOrd(ag).filter(function(p){return p.fecha&&p.tipo!=='revision'&&p.fecha>=today;}); if(!l.length) return null; var f=l[0].fecha; return {fecha:f,items:l.filter(function(p){return p.fecha===f;})};}
 function proximoDe(ag,tipo,today){var l=pagosOrd(ag).filter(function(p){return p.tipo===tipo&&p.fecha&&p.fecha>=today;}); return l[0]||null;}
 function tiene(ag,tipo,clave){return ag.pagos.some(function(p){return p.tipo===tipo&&p.fecha&&p.fecha.slice(0,7)===clave;});}
@@ -519,7 +519,7 @@ function renderRetro(){
 function renderCalendario(){
   var c=ctx(), pp=proximoPago(c.ag,c.today), el=$('#calendario-body');
   $('#c-hoy').textContent='Hoy: '+diaSem(c.today)+' '+fechaLarga(c.today);
-  var l=pagosOrd(c.ag), sinf=c.ag.pagos.filter(function(p){return !p.fecha&&!p.mes;}), h='';
+  var l=pagosOrd(c.ag), sinf=c.ag.pagos.filter(function(p){return !p.fecha&&!p.mes&&(p.tipo!=='retro_viaticos'||tieneViatico(c.cat));}), h='';
   if(pp) h+='<div class="cal-r next" style="grid-template-columns:1fr"><div><p class="cal-s">Próxima fecha de pago</p><p class="cal-t" style="font-size:18px">'+cap(diaSem(pp.fecha))+' '+fechaLarga(pp.fecha)+' · '+enDias(diffDias(c.today,pp.fecha))+'</p></div></div>';
   var last='';
   l.forEach(function(p){ var k=(p.fecha||p.mes).slice(0,7); if(k!==last){h+='<p class="cal-m">'+mesLabel(k)+'</p>'; last=k;} h+=payRow(p,c.ag,pp,c.today); });
