@@ -41,7 +41,8 @@ h1,h2,h3,h4,p{margin:0}
 .top .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
 .brand{font:800 14px var(--f-display);letter-spacing:.16em;color:var(--red);text-transform:uppercase}
 .title{font:700 clamp(20px,3.4vw,27px)/1.15 var(--f-display);letter-spacing:-.01em;margin-top:2px}
-.picks{display:flex;gap:8px;flex-wrap:wrap}
+.picks{display:flex;gap:8px;flex-wrap:wrap;flex:0 1 400px;min-width:0}
+.picks select{text-overflow:ellipsis}
 .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
 .nav .wrap::-webkit-scrollbar{display:none}
@@ -305,14 +306,36 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
 var DESCUENTO_LEY = 19; // fijo: no existe ningún control para modificarlo
 var ESCALAFON_POR_ANIO = 1; // % del básico por cada año de antigüedad; fijo
 function deepFreeze(o){ Object.getOwnPropertyNames(o).forEach(function(k){ if(o[k]&&typeof o[k]==='object') deepFreeze(o[k]); }); return Object.freeze(o); }
+var AUMENTOS=[2.2,2.2,2.0,2.0,2.0], CLAVES=['2026-11','2026-12','2027-01','2027-02','2027-03'];
+/* Cada categoría parte del último valor cobrado (octubre 2026, escala anterior) y aplica los aumentos acumulativos del acuerdo. */
+function mkCat(id,nombre,grupo,octBasico,bono,octViatico,basicos,viaticos){
+  return {id:id,nombre:nombre,grupo:grupo,bonoMensual:bono,base:{clave:'2026-10',basico:octBasico,viatico:octViatico},
+    meses:CLAVES.map(function(k,i){return {clave:k,aumento:AUMENTOS[i],basico:basicos[i],viatico:viaticos?viaticos[i]:null,sac:i===1};})};
+}
 var ORIGINAL = deepFreeze([{
   id:'2026-2027', nombre:'Acuerdo Salarial 2026-2027', original:true,
-  categorias:[{id:'conductor-guarda-unico', nombre:'Conductor Guarda Único', meses:[
-    {clave:'2026-11',aumento:2.2,basico:1988954.06,viatico:17454.74,sac:false},
-    {clave:'2026-12',aumento:2.2,basico:2032711.05,viatico:17838.74,sac:true},
-    {clave:'2027-01',aumento:2.0,basico:2073365.27,viatico:18195.51,sac:false},
-    {clave:'2027-02',aumento:2.0,basico:2114832.57,viatico:18559.42,sac:false},
-    {clave:'2027-03',aumento:2.0,basico:2157129.23,viatico:18930.61,sac:false}]}],
+  categorias:[
+    mkCat('inspector','Inspector','Tráfico',1610410,192250,null,[1645839.02,1682047.48,1715688.43,1750002.20,1785002.24],null),
+    mkCat('conductor-guarda-unico-corta-distancia','Conductor Guarda Único Corta Distancia','Tráfico',1946139,null,17079,[1988954.06,2032711.05,2073365.27,2114832.57,2157129.23],[17454.74,17838.74,18195.51,18559.42,18930.61]),
+    mkCat('conductor-guarda-urbano','Conductor Guarda Urbano','Tráfico',1640866,195886,17079,[1676965.05,1713858.28,1748135.45,1783098.16,1818760.12],[17454.74,17838.74,18195.51,18559.42,18930.61]),
+    mkCat('conductor-guarda-unico','Conductor Guarda Único Media Distancia','Tráfico',1946139,null,17079,[1988954.06,2032711.05,2073365.27,2114832.57,2157129.23],[17454.74,17838.74,18195.51,18559.42,18930.61]),
+    mkCat('conductor-guarda-larga-distancia','Conductor Guarda Larga Distancia','Tráfico',1634113,195079,17079,[1670063.49,1706804.88,1740940.98,1775759.80,1811275.00],[17454.74,17838.74,18195.51,18559.42,18930.61]),
+    mkCat('conductor-guarda-unico-serv-regular-diferencial','Conductor Guarda Único Serv. Regular Diferencial','Tráfico',1946139,null,17079,[1988954.06,2032711.05,2073365.27,2114832.57,2157129.23],[17454.74,17838.74,18195.51,18559.42,18930.61]),
+    mkCat('conductor-guarda-servicios-especiales-turismo','Conductor Guarda Servicios Especiales/Turismo','Tráfico',1782164,212754,17079,[1821371.61,1861441.78,1898670.62,1936644.03,1975376.91],[17454.74,17838.74,18195.51,18559.42,18930.61]),
+    mkCat('guarda-guia-cicerone','Guarda Guía Cicerone','Tráfico',1559216,186138,null,[1593518.75,1628576.16,1661147.69,1694370.64,1728258.05],null),
+    mkCat('auxiliar-a-bordo-servicios-especiales-turismo','Auxiliar a Bordo Servicios Especiales/Turismo','Tráfico',1425246,170145,null,[1456601.41,1488646.64,1518419.58,1548787.97,1579763.73],null),
+    mkCat('azafata','Azafata','Tráfico',1578115,188394,null,[1612833.53,1648315.87,1681282.19,1714907.83,1749205.99],null),
+    mkCat('auxiliar-primero','Auxiliar Primero','Administración',1700621,203019,null,[1738034.66,1776271.42,1811796.85,1848032.79,1884993.45],null),
+    mkCat('auxiliar-segundo','Auxiliar Segundo','Administración',1643748,196230,null,[1679910.46,1716868.49,1751205.86,1786229.97,1821954.57],null),
+    mkCat('auxiliar-tercero','Auxiliar Tercero','Administración',1616286,192951,null,[1651844.29,1688184.87,1721948.56,1756387.54,1791515.29],null),
+    mkCat('ordenanza','Ordenanza','Administración',1603431,191417,null,[1638706.48,1674758.02,1708253.19,1742418.25,1777266.61],null),
+    mkCat('cadete','Cadete','Administración',1520141,181474,null,[1553584.10,1587762.95,1619518.21,1651908.58,1684946.75],null),
+    mkCat('taller-primera','Primera Categoría','Taller',1738905,207589,null,[1777160.91,1816258.45,1852583.62,1889635.29,1927428.00],null),
+    mkCat('taller-segunda','Segunda Categoría','Taller',1682711,200881,null,[1719730.64,1757564.72,1792716.01,1828570.33,1865141.74],null),
+    mkCat('taller-tercera','Tercera Categoría','Taller',1652478,197272,null,[1688832.52,1725986.83,1760506.57,1795716.70,1831631.03],null),
+    mkCat('taller-cuarta','Cuarta Categoría','Taller',1642108,196034,null,[1678234.38,1715155.53,1749458.64,1784447.82,1820136.77],null),
+    mkCat('taller-quinta','Quinta Categoría','Taller',1639511,195724,null,[1675580.24,1712443.01,1746691.87,1781625.70,1817258.22],null),
+    mkCat('taller-sexta','Sexta Categoría','Taller',1632222,194854,null,[1668130.88,1704829.76,1738926.36,1773704.89,1809178.98],null)],
   bonos:{mensual:218235.00, compensador:109118.00},
   pagos:[
     {id:'p1',tipo:'retro_viaticos',concepto:'Diferencia retroactiva de viáticos de noviembre',fecha:'2026-12-15',mes:null},
@@ -385,7 +408,7 @@ function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).sli
 function sanitizeAg(a){
   var isOrig=ORIGINAL.some(function(o){return o.id===a.id;});
   return {id:String(a.id),nombre:String(a.nombre||'Acuerdo'),original:isOrig,
-    categorias:(a.categorias||[]).map(function(c){return {id:String(c.id),nombre:String(c.nombre),meses:(c.meses||[]).filter(function(m){return validKey(m.clave);}).map(function(m){return {clave:m.clave,aumento:num(m.aumento),basico:num(m.basico),viatico:num(m.viatico),sac:!!m.sac};}).sort(byKey)};}),
+    categorias:(a.categorias||[]).map(function(c){return {id:String(c.id),nombre:String(c.nombre),grupo:c.grupo?String(c.grupo):'',bonoMensual:num(c.bonoMensual),base:(c.base&&validKey(c.base.clave))?{clave:c.base.clave,basico:num(c.base.basico),viatico:num(c.base.viatico)}:null,meses:(c.meses||[]).filter(function(m){return validKey(m.clave);}).map(function(m){return {clave:m.clave,aumento:num(m.aumento),basico:num(m.basico),viatico:num(m.viatico),sac:!!m.sac};}).sort(byKey)};}),
     bonos:{mensual:num(a.bonos&&a.bonos.mensual),compensador:num(a.bonos&&a.bonos.compensador)},
     pagos:(a.pagos||[]).map(function(p){return {id:String(p.id||uid()),tipo:TIPOS[p.tipo]?p.tipo:'bono_mensual',concepto:String(p.concepto||''),fecha:parseISO(p.fecha)?p.fecha:null,mes:validKey(p.mes)?p.mes:null};})};
 }
@@ -394,9 +417,14 @@ function loadCfg(){
   var s=safeGet(LS_CFG), c={agreements:[],activeId:ORIGINAL[0].id,catId:null};
   if(s&&Array.isArray(s.agreements)){ s.agreements.forEach(function(a){ if(a&&a.id&&Array.isArray(a.categorias)) c.agreements.push(sanitizeAg(a)); }); c.activeId=s.activeId; c.catId=s.catId; }
   ORIGINAL.slice().reverse().forEach(function(o){ if(!c.agreements.some(function(a){return a.id===o.id;})) c.agreements.unshift(sanitizeAg(clone(o))); });
+  c.agreements.forEach(function(a){ var o=ORIGINAL.filter(function(x){return x.id===a.id;})[0]; if(!o) return;
+    o.categorias.forEach(function(oc){ var sc=a.categorias.filter(function(x){return x.id===oc.id;})[0];
+      if(!sc){ a.categorias.push(sanitizeAg({id:a.id,categorias:[clone(oc)]}).categorias[0]); return; }
+      if(!sc.grupo) sc.grupo=oc.grupo; if(!sc.base) sc.base=clone(oc.base); if(sc.nombre==='Conductor Guarda Único') sc.nombre=oc.nombre; });
+    var ord=o.categorias.map(function(x){return x.id;}); a.categorias.sort(function(x,y){var i=ord.indexOf(x.id),j=ord.indexOf(y.id); return (i<0?99:i)-(j<0?99:j);}); });
   if(!c.agreements.some(function(a){return a.id===c.activeId;})) c.activeId=c.agreements[0].id;
   var ag=c.agreements.filter(function(a){return a.id===c.activeId;})[0];
-  if(!ag.categorias.some(function(x){return x.id===c.catId;})) c.catId=ag.categorias[0]?ag.categorias[0].id:null;
+  if(!ag.categorias.some(function(x){return x.id===c.catId;})){ var dflt=ag.categorias.filter(function(x){return x.id==='conductor-guarda-unico';})[0]||ag.categorias[0]; c.catId=dflt?dflt.id:null; }
   return c;
 }
 var cfg=loadCfg();
@@ -409,6 +437,9 @@ function activeAg(){return cfg.agreements.filter(function(a){return a.id===cfg.a
 function activeCat(ag){return ag.categorias.filter(function(c){return c.id===cfg.catId;})[0]||ag.categorias[0]||null;}
 function ctx(){var ag=activeAg(), cat=activeCat(ag); return {ag:ag,cat:cat,meses:cat?cat.meses:[],today:hoyISO()};}
 function vigenteIdx(meses,today){var k=-1; meses.forEach(function(m,i){ if(m.clave+'-01'<=today) k=i; }); return k;}
+function bonoMensualDe(ag,cat){return (cat&&cat.bonoMensual!=null)?cat.bonoMensual:ag.bonos.mensual;}
+function tieneViatico(cat){return !!cat&&cat.meses.some(function(m){return m.viatico!=null;});}
+function catOptions(ag,sel){var h='',g=null; ag.categorias.forEach(function(x){ if(x.grupo&&x.grupo!==g){ if(g!==null) h+='</optgroup>'; h+='<optgroup label="'+esc(x.grupo)+'">'; g=x.grupo; } h+='<option value="'+esc(x.id)+'"'+(x.id===sel?' selected':'')+'>'+esc(x.nombre)+'</option>'; }); if(g!==null) h+='</optgroup>'; return h;}
 function sig(a){return JSON.stringify(sanitizeAg(a));}
 function isModified(ag){var o=ORIGINAL.filter(function(x){return x.id===ag.id;})[0]; return !!o&&sig(ag)!==sig(o);}
 function pagosOrd(ag){return ag.pagos.map(function(p){return {id:p.id,tipo:p.tipo,concepto:p.concepto,fecha:p.fecha,mes:p.mes,key:p.fecha||(p.mes?p.mes+'-01':null)};}).filter(function(p){return p.key;}).sort(function(a,b){return a.key<b.key?-1:a.key>b.key?1:0;});}
@@ -416,7 +447,7 @@ function proximoPago(ag,today){var l=pagosOrd(ag).filter(function(p){return p.fe
 function proximoDe(ag,tipo,today){var l=pagosOrd(ag).filter(function(p){return p.tipo===tipo&&p.fecha&&p.fecha>=today;}); return l[0]||null;}
 function tiene(ag,tipo,clave){return ag.pagos.some(function(p){return p.tipo===tipo&&p.fecha&&p.fecha.slice(0,7)===clave;});}
 function payAmount(p,ag){
-  if(p.tipo==='bono_mensual') return ag.bonos.mensual!=null?money(toC(ag.bonos.mensual)):'Importe sin cargar';
+  if(p.tipo==='bono_mensual'){ var bm=bonoMensualDe(ag,activeCat(ag)); return bm!=null?money(toC(bm)):'Importe sin cargar'; }
   if(p.tipo==='bono_compensador') return ag.bonos.compensador!=null?money(toC(ag.bonos.compensador)):'Importe sin cargar';
   if(p.tipo==='retro_viaticos') return 'Importe a calcular (ver Bonos y pagos)';
   return 'Sin fecha de pago definida';
@@ -436,12 +467,12 @@ function renderResumen(){
   if(!c.cat||!c.meses.length){el.innerHTML=emptyMsg();return;}
   var vi=vigenteIdx(c.meses,c.today), cur=vi>=0?c.meses[vi]:null, nxt=c.meses[vi+1]||null;
   var pp=proximoPago(c.ag,c.today), pb=proximoDe(c.ag,'bono_mensual',c.today), rev=c.ag.pagos.filter(function(p){return p.tipo==='revision'&&p.mes;})[0];
-  var lead=kpi('Sueldo básico vigente',cur?money(toC(cur.basico)):'—',cur?mesLabel(cur.clave)+' · según el mes en curso':'El acuerdo rige desde '+mesLabel(c.meses[0].clave),'lead');
+  var bs=c.cat.base&&c.cat.base.basico?c.cat.base:null, lead=kpi('Sueldo básico vigente',cur?money(toC(cur.basico)):(bs?money(toC(bs.basico)):'—'),cur?mesLabel(cur.clave)+' · según el mes en curso':(bs?'Último valor cobrado ('+mesLabel(bs.clave)+'). El acuerdo rige desde '+mesLabel(c.meses[0].clave):'El acuerdo rige desde '+mesLabel(c.meses[0].clave)),'lead');
   var ult=kpi('Último aumento',cur?pct(cur.aumento):'—',cur?'Aplicado en '+mesLabel(cur.clave):'Todavía no hay aumentos vigentes');
   var prox=nxt?kpi('Próximo aumento previsto',pct(nxt.aumento),mesLabel(nxt.clave)+(nxt.basico!=null?' · el básico pasa a '+money(toC(nxt.basico)):'')):
     kpi('Próximo aumento previsto','Revisión',rev?'Por inflación, prevista para '+mesLabel(rev.mes)+'. El porcentaje no está definido.':'No hay más aumentos cargados');
-  var via=kpi('Viático diario',cur?money(toC(cur.viatico)):'—',cur?mesLabel(cur.clave):'');
-  var bon=kpi('Bono mensual no remunerativo',c.ag.bonos.mensual!=null?money(toC(c.ag.bonos.mensual)):'—',pb?'Próximo cobro: '+fechaLarga(pb.fecha):'Sin fechas pendientes');
+  var via=tieneViatico(c.cat)?kpi('Viático diario',cur?money(toC(cur.viatico)):'—',cur?mesLabel(cur.clave):''):kpi('Viático diario','No corresponde','La escala no incluye viático para esta categoría');
+  var bon=kpi('Bono mensual no remunerativo',bonoMensualDe(c.ag,c.cat)!=null?money(toC(bonoMensualDe(c.ag,c.cat))):'—',pb?'Próximo cobro: '+fechaLarga(pb.fecha):'Sin fechas pendientes');
   var nex=kpi('Próxima fecha de pago',pp?fechaLarga(pp.fecha):'Sin fechas pendientes',pp?esc(pp.items.map(function(p){return p.concepto||TIPOS[p.tipo];}).join(' · '))+' · '+enDias(diffDias(c.today,pp.fecha)):'','next');
   var prox4=pagosOrd(c.ag).filter(function(p){return (p.fecha||p.mes+'-31')>=c.today;}).slice(0,4).map(function(p){return payRow(p,c.ag,pp,c.today);}).join('')||'<p class="note">No quedan pagos pendientes.</p>';
   el.innerHTML='<div class="kpi-grid">'+lead+'<div class="kpi-stack">'+ult+prox+'</div>'+via+bon+nex+'</div>'+
@@ -450,17 +481,19 @@ function renderResumen(){
 function renderEvolucion(){
   var c=ctx(), el=$('#evolucion-body'); $('#e-cat').textContent=c.cat?c.cat.nombre:'';
   if(!c.cat||!c.meses.length){el.innerHTML=emptyMsg();return;}
-  var m=c.meses, f=m[0], l=m[m.length-1], vi=vigenteIdx(m,c.today), h='';
-  if(m.length>1&&f.basico&&l.basico){
-    var vb=(l.basico/f.basico-1)*100, vv=f.viatico&&l.viatico?(l.viatico/f.viatico-1)*100:null;
-    h+='<div class="sum">'+kpi('Variación acumulada del básico',pct(vb,2),mesLabel(f.clave)+' → '+mesLabel(l.clave)+' · +'+money(toC(l.basico)-toC(f.basico)),'lead')+kpi('Variación acumulada del viático',vv!=null?pct(vv,2):'—',vv!=null?'+'+money(toC(l.viatico)-toC(f.viatico))+' por día':'')+'</div>';
-  }
-  h+='<h3 style="margin-bottom:12px">Tabla comparativa</h3><div class="scroll"><table><thead><tr><th>Mes</th><th>Aumento</th><th>Sueldo básico</th><th>Viático diario</th><th>Acumulado desde '+esc(MABR[+f.clave.slice(5)-1])+'</th></tr></thead><tbody>';
-  m.forEach(function(x,i){ var ac=(x.basico&&f.basico)?(x.basico/f.basico-1)*100:null;
-    h+='<tr class="'+(i===vi?'cur':'')+'"><td>'+mesLabel(x.clave)+(i===vi?' <span class="pill red">Vigente</span>':'')+'</td><td>'+pct(x.aumento)+'</td><td>'+money(toC(x.basico))+'</td><td>'+money(toC(x.viatico))+'</td><td>'+(i===0?'—':pct(ac,2))+'</td></tr>'; });
+  var m=c.meses, f=m[0], l=m[m.length-1], vi=vigenteIdx(m,c.today), base=(c.cat.base&&c.cat.base.basico)?c.cat.base:null, ref=base||f, hasV=tieneViatico(c.cat), h='', tiles='';
+  if(m.length>1&&f.basico&&l.basico) tiles+=kpi('Variación acumulada del básico',pct((l.basico/f.basico-1)*100,2),mesLabel(f.clave)+' → '+mesLabel(l.clave)+' · +'+money(toC(l.basico)-toC(f.basico)),'lead');
+  if(hasV&&m.length>1&&f.viatico&&l.viatico) tiles+=kpi('Variación acumulada del viático',pct((l.viatico/f.viatico-1)*100,2),'+'+money(toC(l.viatico)-toC(f.viatico))+' por día');
+  if(base&&l.basico) tiles+=kpi('Desde el último cobrado',pct((l.basico/base.basico-1)*100,2),mesLabel(base.clave)+' → '+mesLabel(l.clave)+' · +'+money(toC(l.basico)-toC(base.basico))+' en el básico');
+  if(tiles) h+='<div class="sum">'+tiles+'</div>';
+  h+='<h3 style="margin-bottom:12px">Tabla comparativa</h3><div class="scroll"><table><thead><tr><th>Mes</th><th>Aumento</th><th>Sueldo básico</th><th>Viático diario</th><th>Acumulado desde '+esc(MABR[+ref.clave.slice(5)-1])+'</th></tr></thead><tbody>';
+  if(base) h+='<tr><td>'+mesLabel(base.clave)+' <span class="pill">Último cobrado</span></td><td>—</td><td>'+money(toC(base.basico))+'</td><td>'+money(toC(base.viatico))+'</td><td>—</td></tr>';
+  m.forEach(function(x,i){ var ac=(x.basico&&ref.basico)?(x.basico/ref.basico-1)*100:null;
+    h+='<tr class="'+(i===vi?'cur':'')+'"><td>'+mesLabel(x.clave)+(i===vi?' <span class="pill red">Vigente</span>':'')+'</td><td>'+pct(x.aumento)+'</td><td>'+money(toC(x.basico))+'</td><td>'+money(toC(x.viatico))+'</td><td>'+((i===0&&!base)?'—':pct(ac,2))+'</td></tr>'; });
   h+='</tbody></table></div><h3 class="sec" style="margin-bottom:16px">Evolución cronológica</h3><ol class="tl">';
-  m.forEach(function(x,i){ var p=m[i-1], db=(p&&p.basico!=null&&x.basico!=null)?'+'+money(toC(x.basico)-toC(p.basico)):null, dv=(p&&p.viatico!=null&&x.viatico!=null)?'+'+money(toC(x.viatico)-toC(p.viatico)):null;
-    h+='<li class="'+(i===vi?'cur':'')+'"><h4>'+mesLabel(x.clave)+' <span class="pill'+(i===vi?' red':'')+'">'+(x.aumento!=null?'+'+pct(x.aumento):'sin dato')+'</span>'+(i===vi?' <span class="pill red">Vigente</span>':'')+'</h4><div class="m"><span>Básico <b class="num">'+money(toC(x.basico))+'</b></span><span>Viático <b class="num">'+money(toC(x.viatico))+'</b></span><span>'+(db?db+' en el básico · '+dv+' por día en el viático':'Primer valor del acuerdo')+'</span></div></li>'; });
+  if(base) h+='<li><h4>'+mesLabel(base.clave)+' <span class="pill">Último cobrado</span></h4><div class="m"><span>Básico <b class="num">'+money(toC(base.basico))+'</b></span><span>Viático <b class="num">'+money(toC(base.viatico))+'</b></span><span>Escala anterior, punto de partida del acuerdo</span></div></li>';
+  m.forEach(function(x,i){ var p=i===0?base:m[i-1], db=(p&&p.basico!=null&&x.basico!=null)?'+'+money(toC(x.basico)-toC(p.basico)):null, dv=(p&&p.viatico!=null&&x.viatico!=null)?'+'+money(toC(x.viatico)-toC(p.viatico)):null;
+    h+='<li class="'+(i===vi?'cur':'')+'"><h4>'+mesLabel(x.clave)+' <span class="pill'+(i===vi?' red':'')+'">'+(x.aumento!=null?'+'+pct(x.aumento):'sin dato')+'</span>'+(i===vi?' <span class="pill red">Vigente</span>':'')+'</h4><div class="m"><span>Básico <b class="num">'+money(toC(x.basico))+'</b></span><span>Viático <b class="num">'+money(toC(x.viatico))+'</b></span><span>'+(db?db+' en el básico'+(dv?' · '+dv+' por día en el viático':''):'Primer valor del acuerdo')+'</span></div></li>'; });
   el.innerHTML=h+'</ol>';
 }
 function renderBonos(){
@@ -476,7 +509,7 @@ function renderBonos(){
     '<div class="field"><label for="in-rviat">Viático diario que te pagaron</label><div class="money"><span aria-hidden="true">$</span><input id="in-rviat" inputmode="decimal" value="'+esc(calc.retroViat)+'"></div></div><div id="retro-out" aria-live="polite"></div></div></div>';
   }
   var bm=fechas('bono_mensual');
-  if(bm.length) h+='<div class="pay"><h3>Bono mensual no remunerativo</h3><p class="amt num">'+(ag.bonos.mensual!=null?money(toC(ag.bonos.mensual)):'—')+'</p><p class="cal-s">Sin descuento del 19 %. Fechas de pago:</p><ul class="dates">'+bm.map(li).join('')+'</ul></div>';
+  if(bm.length) h+='<div class="pay"><h3>Bono mensual no remunerativo</h3><p class="amt num">'+(bonoMensualDe(ag,activeCat(ag))!=null?money(toC(bonoMensualDe(ag,activeCat(ag)))):'—')+'</p><p class="cal-s">Sin descuento del 19 %. Fechas de pago:</p><ul class="dates">'+bm.map(li).join('')+'</ul></div>';
   var bc=fechas('bono_compensador');
   if(bc.length) h+='<div class="pay"><h3>Bono compensador de aguinaldo</h3><p class="amt num">'+(ag.bonos.compensador!=null?money(toC(ag.bonos.compensador)):'—')+'</p><p class="cal-s">Corresponde a todas las categorías. Sin descuento del 19 %. Fecha de pago:</p><ul class="dates">'+bc.map(li).join('')+'</ul></div>';
   el.innerHTML=h||emptyMsg(); renderRetro();
@@ -505,7 +538,7 @@ function renderCalendario(){
 function renderAcuerdo(){
   var c=ctx(), m=c.meses, rev=c.ag.pagos.filter(function(p){return p.tipo==='revision'&&p.mes;})[0];
   var f=function(t,v){return '<div><dt>'+t+'</dt><dd>'+v+'</dd></div>';};
-  $('#info-facts').innerHTML=f('Acuerdo',esc(c.ag.nombre))+f('Categoría cargada',c.cat?esc(c.cat.nombre):'—')+
+  $('#info-facts').innerHTML=f('Acuerdo',esc(c.ag.nombre))+f('Categoría seleccionada',c.cat?esc(c.cat.nombre):'—')+
     f('Vigencia de los aumentos',m.length?mesLabel(m[0].clave)+' a '+mesLabel(m[m.length-1].clave):'—')+f('Revisión prevista',rev?mesLabel(rev.mes):'—')+
     f('Descuentos de ley',DESCUENTO_LEY+' % (fijo)')+f('Bonos','No remunerativos, sin descuento. El bono compensador corresponde a todas las categorías.');
   var pr=m.filter(function(x){return x.aumento!=null;});
@@ -518,7 +551,7 @@ function refreshCalcSelects(){
   var c=ctx(), sm=$('#in-mes'), sc=$('#in-cat');
   if(!c.meses.some(function(m){return m.clave===calc.mes;})){ var vi=vigenteIdx(c.meses,c.today); calc.mes=c.meses.length?c.meses[vi>=0?vi:0].clave:null; ed.basico=ed.viatico=false; }
   sm.innerHTML=c.meses.map(function(m){return '<option value="'+m.clave+'"'+(m.clave===calc.mes?' selected':'')+'>'+mesLabel(m.clave)+'</option>';}).join('')||'<option value="">Sin meses cargados</option>';
-  sc.innerHTML=c.ag.categorias.map(function(x){return '<option value="'+esc(x.id)+'"'+(c.cat&&x.id===c.cat.id?' selected':'')+'>'+esc(x.nombre)+'</option>';}).join('');
+  sc.innerHTML=catOptions(c.ag,c.cat&&c.cat.id);
 }
 function fillFromAgreement(force){
   var m=curMes(); if(force){ed.basico=ed.viatico=false;}
@@ -536,26 +569,28 @@ function readMoney(sel,zero){var p=parseAR($(sel).value); if(p.empty) return {c:
 function calcState(ag,mes){
   var errs={}, miss=[];
   var b=readMoney('#in-basico',false); if(b.err) errs.basico=b.err; if(b.c==null) miss.push('Sueldo básico');
-  var v=readMoney('#in-viatico',false); if(v.err) errs.viatico=v.err; if(v.c==null) miss.push('Viático diario');
+  var cat=activeCat(ag), v=readMoney('#in-viatico',false), ss=$('#in-serv').value.trim(), noVia=!tieneViatico(cat)&&v.c==null&&!v.err;
+  if(v.err) errs.viatico=v.err; if(v.c==null&&!noVia) miss.push('Viático diario');
   var yrs=$('#in-esc').value.trim(), escC=null;
   if(yrs===''){ miss.push('Años de antigüedad'); }
   else if(!/^\d+$/.test(yrs)||+yrs>60) errs.esc='Ingresá los años completos (número entero, hasta 60).';
   else if(b.c!=null) escC=Math.round(b.c*(+yrs)*ESCALAFON_POR_ANIO/100);
-  var ss=$('#in-serv').value.trim(), sv=null;
+  var sv=null;
   if(ss!==''){ if(!/^\d+$/.test(ss)) errs.serv='Ingresá un número entero, sin decimales.'; else if(+ss>62) errs.serv='Revisá el dato: es demasiado alto para un mes.'; else sv=parseInt(ss,10); }
-  if(sv==null) miss.push('Cantidad de servicios');
-  var inp={anios:yrs,basicoC:b.c,escC:escC,servicios:sv,viaticoC:v.c,sac:!!mes.sac,bonoMensual:tiene(ag,'bono_mensual',mes.clave),bonoComp:tiene(ag,'bono_compensador',mes.clave),bonoMensualC:toC(ag.bonos.mensual),bonoCompC:toC(ag.bonos.compensador)};
+  if(noVia) sv=0; else if(sv==null) miss.push('Cantidad de servicios');
+  var inp={anios:yrs,basicoC:b.c,escC:escC,servicios:sv,viaticoC:noVia?0:v.c,sac:!!mes.sac,bonoMensual:tiene(ag,'bono_mensual',mes.clave),bonoComp:tiene(ag,'bono_compensador',mes.clave),bonoMensualC:toC(bonoMensualDe(ag,cat)),bonoCompC:toC(ag.bonos.compensador)};
   if(inp.bonoMensual&&inp.bonoMensualC==null) miss.push('Importe del bono mensual (revisá la configuración)');
   if(inp.bonoComp&&inp.bonoCompC==null) miss.push('Importe del bono compensador (revisá la configuración)');
   var L=liquidar(inp), hasErr=Object.keys(errs).length>0;
   if(hasErr) L.total=null;
-  return {L:L,inp:inp,errs:errs,miss:miss,ok:!hasErr&&miss.length===0&&L.total!=null,warn:(sv!=null&&sv>31)};
+  return {L:L,inp:inp,noVia:noVia,errs:errs,miss:miss,ok:!hasErr&&miss.length===0&&L.total!=null,warn:(sv!=null&&sv>31)};
 }
 function buildMsg(r,mes,ag,cat){
   var L=r.L, t=[], neg=function(c){return '-'+money(c);};
   t.push('*CROCANTIA | '+ag.nombre+'*','Liquidación estimada: *'+mesLabel(mes.clave)+'*',cat.nombre,'','*Sueldo*','Sueldo básico: '+money(L.basico),'Escalafón ('+r.inp.anios+' años × '+ESCALAFON_POR_ANIO+' %): '+money(L.esc),'Bruto remunerativo: '+money(L.bruto),'Descuentos de ley ('+DESCUENTO_LEY+' %): '+neg(L.descLey),'Sueldo neto: '+money(L.neto));
   if(r.inp.sac) t.push('','*Medio aguinaldo (SAC)*','SAC bruto: '+money(L.sacBruto),'Descuentos del SAC ('+DESCUENTO_LEY+' %): '+neg(L.sacDesc),'SAC neto: '+money(L.sacNeto));
-  t.push('','*No remunerativo*','Viáticos ('+r.inp.servicios+' × '+money(r.inp.viaticoC)+'): '+money(L.viaticos));
+  t.push('','*No remunerativo*');
+  if(!r.noVia) t.push('Viáticos ('+r.inp.servicios+' × '+money(r.inp.viaticoC)+'): '+money(L.viaticos));
   if(r.inp.bonoMensual) t.push('Bono mensual: '+money(L.bonoM));
   if(r.inp.bonoComp) t.push('Bono compensador de aguinaldo: '+money(L.bonoC));
   t.push('','*TOTAL ESTIMADO A COBRAR: '+money(L.total)+'*','','_Estimación orientativa. La liquidación oficial puede presentar diferencias._');
@@ -569,7 +604,7 @@ function renderCalcResults(){
   ['basico','esc','serv','viatico'].forEach(function(k){setErr(k,r.errs[k]);});
   var hb=$('#h-basico'), hv=$('#h-viatico'), pe=parseAR($('#in-esc').value);
   hb.innerHTML=ed.basico?'Modificaste el valor del acuerdo ('+money(toC(mes.basico))+'). <button type="button" class="link" data-reset="basico">Usar el del acuerdo</button>':'Valor del acuerdo para '+mesLabel(mes.clave)+'.';
-  hv.innerHTML=ed.viatico?'Modificaste el valor del acuerdo ('+money(toC(mes.viatico))+'). <button type="button" class="link" data-reset="viatico">Usar el del acuerdo</button>':'Valor del acuerdo para '+mesLabel(mes.clave)+'.';
+  hv.innerHTML=!tieneViatico(c.cat)&&!ed.viatico?'La escala no incluye viático para esta categoría. Dejalo vacío si no te corresponde; si cobrás viáticos, ingresá el valor diario y los servicios.':ed.viatico?'Modificaste el valor del acuerdo ('+money(toC(mes.viatico))+'). <button type="button" class="link" data-reset="viatico">Usar el del acuerdo</button>':'Valor del acuerdo para '+mesLabel(mes.clave)+'.';
   $('#h-esc').textContent='El adicional es el '+ESCALAFON_POR_ANIO+' % del sueldo básico por cada año. Si no tenés, ingresá 0.'+(L.esc!=null?' Equivale a '+money(L.esc)+'.':'');
   $('#h-serv').textContent=r.warn?'El viático es diario: revisá que no supere los días del mes.':'Un viático por cada servicio realizado.';
   var na=function(c2){return c2==null?'<span class="na">—</span>':money(c2);};
@@ -580,10 +615,11 @@ function renderCalcResults(){
   h+='<section class="grp"><header><h4>Conceptos remunerativos</h4><span class="tag">Base del descuento de ley</span></header><dl>'+row('Sueldo básico','Valor del mes',na(L.basico))+row('Adicional por escalafón','Años × '+ESCALAFON_POR_ANIO+' % × básico',na(L.esc))+row('Sueldo bruto remunerativo','Básico + escalafón',na(L.bruto),'strong')+'</dl></section>';
   h+='<section class="grp desc"><header><h4>Descuentos</h4><span class="tag">Se restan del bruto</span></header><dl>'+row('Descuentos de ley ('+DESCUENTO_LEY+' %)','Bruto × '+DESCUENTO_LEY+' %',neg(L.descLey),'neg')+row('Sueldo neto estimado','Bruto × '+(100-DESCUENTO_LEY)+' %',na(L.neto),'strong res')+'</dl></section>';
   if(I.sac) h+='<section class="grp desc"><header><h4>Medio aguinaldo (SAC)</h4><span class="tag">Aparte del sueldo mensual</span></header><dl>'+row('Medio aguinaldo bruto','(Básico + escalafón) ÷ 2',na(L.sacBruto))+row('Descuentos del SAC ('+DESCUENTO_LEY+' %)','SAC bruto × '+DESCUENTO_LEY+' %',neg(L.sacDesc),'neg')+row('Medio aguinaldo neto','SAC bruto × '+(100-DESCUENTO_LEY)+' %',na(L.sacNeto),'strong res')+'</dl></section>';
-  h+='<section class="grp nrem"><header><h4>Conceptos no remunerativos</h4><span class="tag">Sin descuento</span></header><dl>'+row('Total de viáticos',I.servicios!=null&&I.viaticoC!=null?I.servicios+' × '+money(I.viaticoC):'Viático diario × servicios',na(L.viaticos));
+  h+='<section class="grp nrem"><header><h4>Conceptos no remunerativos</h4><span class="tag">Sin descuento</span></header><dl>'+row('Total de viáticos',r.noVia?'Sin viático en esta categoría':I.servicios!=null&&I.viaticoC!=null?I.servicios+' × '+money(I.viaticoC):'Viático diario × servicios',na(L.viaticos));
   if(I.bonoMensual) h+=row('Bono mensual no remunerativo','Corresponde a '+mesLabel(mes.clave),na(L.bonoM));
   if(I.bonoComp) h+=row('Bono compensador de aguinaldo','Solo en este pago',na(L.bonoC));
   h+='</dl></section>';
+  if(I.bonoMensual&&c.cat&&c.cat.bonoMensual!=null) h+='<p class="note">El bono mensual de esta categoría ('+money(toC(c.cat.bonoMensual))+') se tomó de los importes no remunerativos de la escala de octubre de 2026. Verificá que coincida con el acuerdo.</p>';
   var fm=['Sueldo neto']; if(I.sac) fm.push('SAC neto'); fm.push('viáticos'); if(I.bonoMensual) fm.push('bono mensual'); if(I.bonoComp) fm.push('bono compensador');
   h+='<section class="total"><p class="t-l">Total estimado a cobrar</p><p class="t-v">'+(L.total!=null?money(L.total):'—')+'</p><p class="t-f">'+fm.join(' + ')+'</p>'+(L.total==null?'<p class="t-m">Completá los datos para ver el total.</p>':'')+'</section>';
   if(r.ok){ lastMsg=buildMsg(r,mes,c.ag,c.cat); h+='<div class="actions"><a class="btn" id="wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text='+encodeURIComponent(lastMsg)+'">Compartir por WhatsApp</a><button type="button" class="btn ghost" id="copy">Copiar resumen</button></div><p class="hint" id="copy-msg" role="status"></p>'; }
@@ -613,7 +649,10 @@ function buildAdmin(){
   else h+='<button type="button" class="btn ghost" data-act="del-ag-ask">Eliminar este acuerdo</button><div class="ghost-box" id="reset-box" hidden><p>Se elimina el acuerdo y sus valores. No se puede deshacer.</p><div class="actions"><button type="button" class="btn" data-act="del-ag-do">Eliminar</button><button type="button" class="btn ghost" data-act="reset-no">Cancelar</button></div></div>';
   h+='</div>';
   if(c.cat){
+    var bs=c.cat.base;
     h+='<div class="cfg-block"><h4>Aumentos, sueldos y viáticos · '+esc(c.cat.nombre)+'</h4>';
+    if(bs&&bs.basico!=null) h+='<p class="note" style="margin:0 0 10px">Último valor cobrado ('+mesLabel(bs.clave)+'): básico '+money(toC(bs.basico))+(bs.viatico!=null?' · viático diario '+money(toC(bs.viatico)):'')+'. Es el punto de partida de los aumentos.</p>';
+    h+='<div class="cfg-row"><div class="field"><label for="cat-bono">Bono mensual de esta categoría ($)</label><input id="cat-bono" inputmode="decimal" data-cb="1" value="'+(c.cat.bonoMensual==null?'':plain(toC(c.cat.bonoMensual)))+'"><small class="orig">Si lo dejás vacío se usa el del acuerdo'+(ag.bonos.mensual!=null?' ('+money(toC(ag.bonos.mensual))+')':'')+'.</small></div></div>';
     c.cat.meses.forEach(function(m,i){
       h+='<div class="cfg-row"><div class="field"><label for="m'+i+'-k">Mes</label><input id="m'+i+'-k" type="month" data-f="clave" data-i="'+i+'" value="'+m.clave+'"></div>'+
       ['aumento','basico','viatico'].map(function(f){var lb={aumento:'Aumento (%)',basico:'Sueldo básico ($)',viatico:'Viático diario ($)'}[f]; return '<div class="field"><label for="m'+i+'-'+f+'">'+lb+'</label><input id="m'+i+'-'+f+'" inputmode="decimal" data-f="'+f+'" data-i="'+i+'" value="'+mf(i,f,m)+'"><small class="orig" data-hint="'+i+'-'+f+'"></small></div>';}).join('')+
@@ -643,6 +682,7 @@ function renderChrome(){
   var c=ctx(); $('#app-title').textContent=c.ag.nombre; document.title='CROCANTIA | '+c.ag.nombre;
   var h='';
   if(cfg.agreements.length>1) h+='<label class="sr" for="sel-ag">Acuerdo</label><select id="sel-ag">'+cfg.agreements.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===c.ag.id?' selected':'')+'>'+esc(a.nombre)+'</option>';}).join('')+'</select>';
+  if(c.ag.categorias.length>1) h+='<label class="sr" for="sel-cat">Categoría</label><select id="sel-cat">'+catOptions(c.ag,c.cat&&c.cat.id)+'</select>';
   $('#picks').innerHTML=h; $('#banner').hidden=!isModified(c.ag);
 }
 
@@ -694,7 +734,7 @@ $('#calc-out').addEventListener('click',function(e){
 /* bonos: calculadora de retroactivo */
 $('#bonos-body').addEventListener('input',function(e){ if(e.target.id==='in-rserv'){calc.retroServ=e.target.value;} else if(e.target.id==='in-rviat'){calc.retroViat=e.target.value;} else return; saveCalc(); renderRetro(); });
 /* header */
-$('#picks').addEventListener('change',function(e){ if(e.target.id!=='sel-ag') return; cfg.activeId=e.target.value; var a=activeAg(); cfg.catId=a.categorias[0]?a.categorias[0].id:null; calc.mes=null; afterConfig(true); });
+$('#picks').addEventListener('change',function(e){ if(e.target.id==='sel-cat'){ cfg.catId=e.target.value; calc.mes=null; afterConfig(true); return; } if(e.target.id!=='sel-ag') return; cfg.activeId=e.target.value; var a=activeAg(); cfg.catId=a.categorias[0]?a.categorias[0].id:null; calc.mes=null; afterConfig(true); });
 /* administración */
 var adm=$('#admin');
 function markBad(t,bad){ t.classList.toggle('invalid',bad); $('#admin-status').textContent=$$('.invalid',adm).length?'Hay valores inválidos sin guardar: revisá los campos marcados.':(storageOk?'':$('#admin-status').textContent); }
@@ -707,10 +747,11 @@ adm.addEventListener('input',function(e){
   if(d.f&&d.f!=='clave'&&d.f!=='sac'&&c.cat){ tgt=c.cat.meses[+d.i]; p=parseAR(t.value);
     if(p.error||(p.value!=null&&p.value<0)){ return; } markBad(t,false);
     var v=p.empty?null:(d.f==='aumento'?p.value:r2(p.value)); tgt[d.f]=v;
-    if(d.f==='aumento'&&+d.i>=1&&v!=null){ var ms=c.cat.meses;
-      for(var j=+d.i;j<ms.length;j++){ var pv=ms[j-1], mj=ms[j]; if(mj.aumento==null) continue;
+    if(d.f==='aumento'&&v!=null){ var ms=c.cat.meses;
+      for(var j=+d.i;j<ms.length;j++){ var pv=j===0?c.cat.base:ms[j-1], mj=ms[j]; if(!pv||mj.aumento==null) continue;
         ['basico','viatico'].forEach(function(f){ if(pv[f]!=null){ mj[f]=r2(pv[f]*(1+mj.aumento/100)); var inp=$('[data-f="'+f+'"][data-i="'+j+'"]',adm); if(inp) inp.value=plain(toC(mj[f])); } }); } }
     okSave(); updateHints(); renderChrome(); fillFromAgreement(false); renderAll(); return; }
+  if(d.cb){ p=parseAR(t.value); if(p.error||(p.value!=null&&p.value<0)) return; markBad(t,false); c.cat.bonoMensual=p.empty?null:r2(p.value); okSave(); renderChrome(); renderAll(); return; }
   if(d.b){ p=parseAR(t.value); if(p.error||(p.value!=null&&p.value<0)) return; markBad(t,false); c.ag.bonos[d.b]=p.empty?null:r2(p.value); okSave(); updateHints(); renderChrome(); renderAll(); }
 });
 adm.addEventListener('change',function(e){
@@ -719,7 +760,7 @@ adm.addEventListener('change',function(e){
   if(d.f==='clave'){ var v=t.value, dup=c.cat.meses.some(function(m,k){return k!==+d.i&&m.clave===v;});
     if(!validKey(v)||dup){ markBad(t,true); return; } c.cat.meses[+d.i].clave=v; c.cat.meses.sort(byKey); calc.mes=null; afterConfig(true); return; }
   if(d.f&&c.cat){ p=parseAR(t.value); markBad(t,!!p.error||(p.value!=null&&p.value<0)); return; }
-  if(d.b){ p=parseAR(t.value); markBad(t,!!p.error||(p.value!=null&&p.value<0)); return; }
+  if(d.b||d.cb){ p=parseAR(t.value); markBad(t,!!p.error||(p.value!=null&&p.value<0)); return; }
   if(d.pf){ var pg=c.ag.pagos[+d.pi];
     if(d.pf==='tipo'){ pg.tipo=t.value; if(!pg.concepto||Object.keys(TIPOS).some(function(k){return TIPOS[k]===pg.concepto;})) pg.concepto=TIPOS[pg.tipo]; afterConfig(true); return; }
     if(d.pf==='fecha'){ pg.fecha=parseISO(t.value)?t.value:null; }
