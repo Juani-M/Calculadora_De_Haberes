@@ -338,20 +338,10 @@ var ORIGINAL = deepFreeze([{
   id:'2026-2027', nombre:'Acuerdo Salarial 2026-2027', original:true,
   categorias:[
     mkCat('inspector','Inspector','Tráfico',1610410,192250,null,[1645839.02,1682047.48,1715688.43,1750002.20,1785002.24],null),
-    mkCat('conductor-guarda-unico-corta-distancia','Conductor Guarda Único Corta Distancia','Tráfico',1946139,null,17079,[1988954.06,2032711.05,2073365.27,2114832.57,2157129.23],[17454.74,17838.74,18195.51,18559.42,18930.61]),
-    mkCat('conductor-guarda-urbano','Conductor Guarda Urbano','Tráfico',1640866,195886,17079,[1676965.05,1713858.28,1748135.45,1783098.16,1818760.12],[17454.74,17838.74,18195.51,18559.42,18930.61]),
     mkCat('conductor-guarda-unico','Conductor Guarda Único Media Distancia','Tráfico',1946139,null,17079,[1988954.06,2032711.05,2073365.27,2114832.57,2157129.23],[17454.74,17838.74,18195.51,18559.42,18930.61]),
-    mkCat('conductor-guarda-larga-distancia','Conductor Guarda Larga Distancia','Tráfico',1634113,195079,17079,[1670063.49,1706804.88,1740940.98,1775759.80,1811275.00],[17454.74,17838.74,18195.51,18559.42,18930.61]),
-    mkCat('conductor-guarda-unico-serv-regular-diferencial','Conductor Guarda Único Serv. Regular Diferencial','Tráfico',1946139,null,17079,[1988954.06,2032711.05,2073365.27,2114832.57,2157129.23],[17454.74,17838.74,18195.51,18559.42,18930.61]),
-    mkCat('conductor-guarda-servicios-especiales-turismo','Conductor Guarda Servicios Especiales/Turismo','Tráfico',1782164,212754,17079,[1821371.61,1861441.78,1898670.62,1936644.03,1975376.91],[17454.74,17838.74,18195.51,18559.42,18930.61]),
-    mkCat('guarda-guia-cicerone','Guarda Guía Cicerone','Tráfico',1559216,186138,null,[1593518.75,1628576.16,1661147.69,1694370.64,1728258.05],null),
-    mkCat('auxiliar-a-bordo-servicios-especiales-turismo','Auxiliar a Bordo Servicios Especiales/Turismo','Tráfico',1425246,170145,null,[1456601.41,1488646.64,1518419.58,1548787.97,1579763.73],null),
-    mkCat('azafata','Azafata','Tráfico',1578115,188394,null,[1612833.53,1648315.87,1681282.19,1714907.83,1749205.99],null),
     mkCat('auxiliar-primero','Auxiliar Primero','Administración',1700621,203019,null,[1738034.66,1776271.42,1811796.85,1848032.79,1884993.45],null),
     mkCat('auxiliar-segundo','Auxiliar Segundo','Administración',1643748,196230,null,[1679910.46,1716868.49,1751205.86,1786229.97,1821954.57],null),
     mkCat('auxiliar-tercero','Auxiliar Tercero','Administración',1616286,192951,null,[1651844.29,1688184.87,1721948.56,1756387.54,1791515.29],null),
-    mkCat('ordenanza','Ordenanza','Administración',1603431,191417,null,[1638706.48,1674758.02,1708253.19,1742418.25,1777266.61],null),
-    mkCat('cadete','Cadete','Administración',1520141,181474,null,[1553584.10,1587762.95,1619518.21,1651908.58,1684946.75],null),
     mkCat('taller-primera','Primera Categoría','Taller',1738905,207589,null,[1777160.91,1816258.45,1852583.62,1889635.29,1927428.00],null),
     mkCat('taller-segunda','Segunda Categoría','Taller',1682711,200881,null,[1719730.64,1757564.72,1792716.01,1828570.33,1865141.74],null),
     mkCat('taller-tercera','Tercera Categoría','Taller',1652478,197272,null,[1688832.52,1725986.83,1760506.57,1795716.70,1831631.03],null),
@@ -450,7 +440,7 @@ function loadCfg(){
     o.categorias.forEach(function(oc){ var sc=a.categorias.filter(function(x){return x.id===oc.id;})[0];
       if(!sc){ a.categorias.push(sanitizeAg({id:a.id,categorias:[clone(oc)]}).categorias[0]); return; }
       if(!sc.grupo) sc.grupo=oc.grupo; if(!sc.base) sc.base=clone(oc.base); if(sc.nombre==='Conductor Guarda Único') sc.nombre=oc.nombre; });
-    var ord=o.categorias.map(function(x){return x.id;}); a.categorias.sort(function(x,y){var i=ord.indexOf(x.id),j=ord.indexOf(y.id); return (i<0?99:i)-(j<0?99:j);}); });
+    var ord=o.categorias.map(function(x){return x.id;}); a.categorias=a.categorias.filter(function(x){return ord.indexOf(x.id)>=0;}); a.categorias.sort(function(x,y){var i=ord.indexOf(x.id),j=ord.indexOf(y.id); return (i<0?99:i)-(j<0?99:j);}); });
   if(!c.agreements.some(function(a){return a.id===c.activeId;})) c.activeId=c.agreements[0].id;
   var ag=c.agreements.filter(function(a){return a.id===c.activeId;})[0];
   if(!ag.categorias.some(function(x){return x.id===c.catId;})){ var dflt=ag.categorias.filter(function(x){return x.id==='conductor-guarda-unico';})[0]||ag.categorias[0]; c.catId=dflt?dflt.id:null; }

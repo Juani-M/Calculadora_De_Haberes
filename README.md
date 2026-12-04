@@ -1,6 +1,6 @@
 # CROCANTIA | Acuerdo Salarial 2026-2027
 
-Calculadora de haberes para las 21 categorías de la escala (Tráfico, Administración y Taller). Parte del último valor cobrado (octubre 2026) y aplica los aumentos acumulativos del acuerdo. Es una página web de un solo archivo, sin dependencias de compilación.
+Calculadora de haberes para las categorías de la escala (Inspector, Conductor Guarda Único Media Distancia, Auxiliares de Administración y las seis categorías de Taller). Parte del último valor cobrado (octubre 2026) y aplica los aumentos acumulativos del acuerdo. Es una página web de un solo archivo, sin dependencias de compilación.
 
 ## Qué incluye
 
