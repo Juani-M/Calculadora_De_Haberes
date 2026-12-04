@@ -48,7 +48,7 @@ h1,h2,h3,h4,p{margin:0}
 .catpick{margin-bottom:6px;max-width:560px}
 .catpick label{display:block;font:700 15px var(--f-body);margin-bottom:8px}
 .calc-left{display:grid;gap:16px;min-width:0}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0 16px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);margin:12px 0 16px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
 .tabs button{min-width:0;min-height:44px;padding:6px 8px;background:#fff;border:0;font:600 14px/1.25 var(--f-body);color:var(--ink-2);cursor:pointer}
 .tabs button+button{border-left:1px solid var(--line)}
 .tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
@@ -260,12 +260,12 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
         </div>
       </form>
       <section class="panel extras" id="extras" aria-labelledby="ex-title">
-        <h3 id="ex-title">Feriados, horas extras y vacaciones</h3>
+        <h3 id="ex-title">Feriados y horas extras</h3>
         <p class="hint">Se cargan a mano para el mes elegido y se suman al sueldo bruto remunerativo.</p>
-        <div class="tabs" role="tablist" aria-label="Feriados, horas extras y vacaciones">
+        <div class="tabs" role="tablist" aria-label="Feriados y horas extras">
           <button type="button" role="tab" id="tab-fer" data-xt="fer" aria-selected="true" aria-controls="pn-fer">Feriados trabajados <span class="cnt" id="cnt-fer"></span></button>
           <button type="button" role="tab" id="tab-hx" data-xt="hx" aria-selected="false" aria-controls="pn-hx" tabindex="-1">Horas extras <span class="cnt" id="cnt-hx"></span></button>
-          <button type="button" role="tab" id="tab-vac" data-xt="vac" aria-selected="false" aria-controls="pn-vac" tabindex="-1">Plus vacacional <span class="cnt" id="cnt-vac"></span></button>
+          <button type="button" role="tab" id="tab-vac" hidden data-xt="vac" aria-selected="false" aria-controls="pn-vac" tabindex="-1">Plus vacacional <span class="cnt" id="cnt-vac"></span></button>
         </div>
         <div role="tabpanel" id="pn-fer" aria-labelledby="tab-fer">
           <div class="field"><label for="in-fer">Cantidad de feriados trabajados</label><input id="in-fer" inputmode="numeric" placeholder="0" aria-describedby="h-fer e-fer"><p class="hint" id="h-fer">Cada feriado trabajado se computa como 8 horas y se paga una vez más (recargo del 100 %), porque la jornada normal de ese día ya está en el sueldo básico.</p><p class="err" id="e-fer" role="alert"></p></div>
@@ -331,6 +331,7 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
 /* ===== 1. DATOS ORIGINALES (referencia histórica, solo lectura) ===== */
 var DESCUENTO_LEY = 19; // fijo: no existe ningún control para modificarlo
 var ESCALAFON_POR_ANIO = 1; // % del básico por cada año de antigüedad; fijo
+var PLUS_VAC_ACTIVO = false; // pausado: poner en true (y volver a 3 columnas en .tabs, título y aria-label) para reactivar el plus vacacional
 var DIVISOR_VACACIONES = 25; // plus vacacional = sueldo bruto del mes ÷ 25 × días; fijo
 var HORAS_MES = 192, HORAS_FERIADO = 8, RECARGO_FERIADO = 1, RECARGO_EXTRA = 1.5; // fijos: divisor del valor hora, horas por feriado y recargos
 function deepFreeze(o){ Object.getOwnPropertyNames(o).forEach(function(k){ if(o[k]&&typeof o[k]==='object') deepFreeze(o[k]); }); return Object.freeze(o); }
@@ -625,7 +626,7 @@ function calcState(ag,mes){
   if(fr!==''){ if(!/^\d+$/.test(fr)) errs.fer='Ingresá un número entero de feriados, sin decimales.'; else if(+fr>31) errs.fer='Revisá el dato: un mes no tiene tantos feriados.'; else nF=+fr; }
   if(hr!==''){ var ph=parseHoras(hr); if(ph.error||ph.value<0) errs.hx=(ph.error==='minutos')?'Los minutos deben ser menores a 60.':'Ingresá las horas como número (por ejemplo 12,5) o como horas y minutos (por ejemplo 8:12).'; else if(ph.value>200) errs.hx='Revisá el dato: es demasiado alto para un mes.'; else hX=ph.value; }
   var vr=$('#in-vac').value.trim(), nV=0;
-  if(vr!==''){ if(!/^\d+$/.test(vr)) errs.vac='Ingresá un número entero de días, sin decimales.'; else if(+vr>31) errs.vac='Revisá el dato: un mes no tiene tantos días.'; else nV=+vr; }
+  if(vr!==''&&PLUS_VAC_ACTIVO){ if(!/^\d+$/.test(vr)) errs.vac='Ingresá un número entero de días, sin decimales.'; else if(+vr>31) errs.vac='Revisá el dato: un mes no tiene tantos días.'; else nV=+vr; }
   inp.vacDias=nV;
   inp.feriados=nF; inp.feriadoHoras=nF*HORAS_FERIADO; inp.extraHoras=hX; inp.escPct=(yrs!==''&&/^\d+$/.test(yrs))?(+yrs)*ESCALAFON_POR_ANIO:null;
   var L=liquidar(inp), hasErr=Object.keys(errs).length>0;
@@ -856,7 +857,7 @@ function selectXTab(k){
 $('#extras .tabs').addEventListener('click',function(e){ var t=e.target.closest('[role="tab"]'); if(t) selectXTab(t.dataset.xt); });
 $('#extras .tabs').addEventListener('keydown',function(e){
   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return;
-  var o=['fer','hx','vac'], c=o.findIndex(function(x){return $('#tab-'+x).getAttribute('aria-selected')==='true';}), k=o[(c+(e.key==='ArrowRight'?1:2))%3]; selectXTab(k); $('#tab-'+k).focus(); e.preventDefault();
+  var o=PLUS_VAC_ACTIVO?['fer','hx','vac']:['fer','hx'], c=o.findIndex(function(x){return $('#tab-'+x).getAttribute('aria-selected')==='true';}), k=o[(c+(e.key==='ArrowRight'?1:o.length-1))%o.length]; selectXTab(k); $('#tab-'+k).focus(); e.preventDefault();
 });
 
 /* ===== 9. INICIO ===== */

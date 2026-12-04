@@ -7,7 +7,7 @@ Calculadora de haberes para las categorías de la escala (Inspector, Conductor G
 - Resumen general con sueldo vigente, último y próximo aumento, viático, bono y próxima fecha de pago.
 - Evolución salarial (tabla comparativa y línea de tiempo) con variación acumulada.
 - Calculadora de haberes: sueldo bruto, descuentos de ley (19 % fijo), sueldo neto, medio aguinaldo (SAC) de diciembre, viáticos, bonos y total estimado a cobrar.
-- Feriados trabajados, horas extras al 50 % y plus vacacional (sueldo bruto del mes ÷ 25 × días de vacaciones) cargados a mano.
+- Feriados trabajados y horas extras al 50 % cargados a mano. (El plus vacacional está pausado.)
 - Escalafón: 1 % del sueldo básico por cada año de antigüedad (solo se ingresan los años).
 - Bonos y pagos especiales, calendario de pagos y cláusula de revisión por inflación.
 - Botón para compartir el resumen por WhatsApp.
