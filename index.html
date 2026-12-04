@@ -619,7 +619,6 @@ function renderCalcResults(){
   if(I.bonoMensual) h+=row('Bono mensual no remunerativo','Corresponde a '+mesLabel(mes.clave),na(L.bonoM));
   if(I.bonoComp) h+=row('Bono compensador de aguinaldo','Solo en este pago',na(L.bonoC));
   h+='</dl></section>';
-  if(I.bonoMensual&&c.cat&&c.cat.bonoMensual!=null) h+='<p class="note">El bono mensual de esta categoría ('+money(toC(c.cat.bonoMensual))+') se tomó de los importes no remunerativos de la escala de octubre de 2026. Verificá que coincida con el acuerdo.</p>';
   var fm=['Sueldo neto']; if(I.sac) fm.push('SAC neto'); fm.push('viáticos'); if(I.bonoMensual) fm.push('bono mensual'); if(I.bonoComp) fm.push('bono compensador');
   h+='<section class="total"><p class="t-l">Total estimado a cobrar</p><p class="t-v">'+(L.total!=null?money(L.total):'—')+'</p><p class="t-f">'+fm.join(' + ')+'</p>'+(L.total==null?'<p class="t-m">Completá los datos para ver el total.</p>':'')+'</section>';
   if(r.ok){ lastMsg=buildMsg(r,mes,c.ag,c.cat); h+='<div class="actions"><a class="btn" id="wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text='+encodeURIComponent(lastMsg)+'">Compartir por WhatsApp</a><button type="button" class="btn ghost" id="copy">Copiar resumen</button></div><p class="hint" id="copy-msg" role="status"></p>'; }
