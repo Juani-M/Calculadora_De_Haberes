@@ -151,6 +151,30 @@ dd{margin:0;text-align:right;font-weight:600;white-space:nowrap}
 .t-v{font:800 clamp(34px,6vw,48px)/1.1 var(--f-display);margin-top:6px;letter-spacing:-.02em}
 .t-f,.t-m{font-size:13px;opacity:.92;margin-top:6px}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.ipc-box{background:var(--surface-2);border-radius:8px;padding:16px;display:grid;gap:10px;justify-items:start}
+.ipc-box p{margin:0;max-width:70ch}
+.ipc-chip{display:inline-flex;align-items:center;gap:7px;padding:3px 11px 3px 9px;border-radius:99px;font:700 12.5px/1.3 var(--f-body);background:#fff;border:1px solid var(--line);color:var(--ink)}
+.ipc-chip i{width:10px;height:10px;border-radius:50%;background:#9a9a9a;flex:none}
+.ipc-chip.ipc-g i{background:#1f8a4c}.ipc-chip.ipc-y i{background:#e0a100}.ipc-chip.ipc-r i{background:var(--red)}
+.ipc-chip.ipc-g{border-color:#1f8a4c;background:#e8f5ed}.ipc-chip.ipc-y{border-color:#e0a100;background:#fff6d9}.ipc-chip.ipc-r{border-color:var(--red);background:var(--red-tint)}
+.ipc-t{margin:26px 0 12px;font-size:18px}
+.ipc-list{display:grid;gap:10px}
+.ipc-row{background:var(--surface-2);border-radius:8px;padding:14px;display:grid;gap:8px}
+.ipc-row.ref{opacity:.85}
+.ipc-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px}
+.ipc-bar{position:relative;height:16px;background:#fff;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.ipc-fill{position:absolute;left:0;top:0;bottom:0;background:#9a9a9a;border-radius:99px 0 0 99px}
+.ipc-fill.ipc-g{background:#1f8a4c}.ipc-fill.ipc-y{background:#e0a100}.ipc-fill.ipc-r{background:var(--red)}.ipc-fill.ipc-n{background:#b5b5b5}
+.ipc-tick{position:absolute;top:-2px;bottom:-2px;width:3px;margin-left:-1.5px;background:var(--ink)}
+.ipc-nums{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 16px;font-size:14px}
+.ipc-nums .field{margin:0;min-width:150px}
+.ipc-nums .field label{font-size:13px;margin-bottom:4px}
+.ipc-gap{width:100%;display:grid;gap:6px}
+.ipc-gap .ipc-bar{height:20px}
+.ipc-gt{font-size:14.5px}
+.ipc-acc{margin:0;color:var(--ink-2);font-size:13.5px}
+.ipc-leg{margin-top:18px;display:grid;gap:8px;font-size:14px}
+.ipc-leg p{margin:0}
 .note{color:var(--ink-2);font-size:13.5px;margin-top:14px;max-width:70ch}
 .miss{background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:14px}
 .pay{padding:20px 0;border-top:1px solid var(--line)}
@@ -216,6 +240,7 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
     <a href="#calculadora" data-v="calculadora">Calculadora de haberes</a>
     <a href="#bonos" data-v="bonos">Bonos y pagos especiales</a>
     <a href="#calendario" data-v="calendario">Calendario de pagos</a>
+    <a href="#inflacion" data-v="inflacion">Inflación (IPC)</a>
   </div>
 </nav>
 <main class="wrap">
@@ -309,8 +334,16 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
       <div class="prose" style="margin-top:12px">
         <p>En palabras simples: esta cláusula busca que los salarios no pierdan poder adquisitivo frente a la inflación. Si los precios suben más que los aumentos pactados entre noviembre y marzo, la diferencia se compensa en abril de 2027.</p>
         <p id="clausula-extra" class="note"></p>
+        <p class="note"><button type="button" class="link" data-go="inflacion">Ver la evolución del IPC del INDEC</button></p>
       </div>
     </div>
+  </section>
+
+  <section class="view" id="v-inflacion" hidden>
+    <p class="eyebrow">Cláusula de revisión</p>
+    <h2>Inflación vs. aumento pactado</h2>
+    <p class="lede">Evolución del IPC mensual del INDEC desde noviembre de 2026, comparado con los aumentos del acuerdo. Si la inflación acumulada hasta marzo de 2027 supera lo pactado, la diferencia se ajusta en abril de 2027.</p>
+    <div id="ipc-body"></div>
   </section>
 
   <section class="view" id="v-acuerdo" hidden>
@@ -526,7 +559,7 @@ function renderResumen(){
   var nex=kpi('Próxima fecha de pago',pp?fechaLarga(pp.fecha):'Sin fechas pendientes',pp?esc(pp.items.map(function(p){return p.concepto||TIPOS[p.tipo];}).join(' · '))+' · '+enDias(diffDias(c.today,pp.fecha))+(totDia!=null?' · Cobrás '+money(totDia):''):'','next');
   var prox4=pagosOrd(c.ag).filter(function(p){return (p.fecha||p.mes+'-31')>=c.today;}).slice(0,4).map(function(p){return payRow(p,c.ag,pp,c.today);}).join('')||'<p class="note">No quedan pagos pendientes.</p>';
   el.innerHTML='<div class="kpi-grid">'+lead+'<div class="kpi-stack">'+ult+prox+'</div>'+via+bon+nex+'</div>'+
-   '<div class="sec two"><div><h3>Próximos pagos</h3>'+prox4+'</div><div class="cta"><h3>Calculá tu sueldo</h3><p>Elegí el mes, cargá tu antigüedad y tus servicios y mirá cuánto cobrarías, con medio aguinaldo, viáticos y bonos.</p><button type="button" class="btn" data-go="calculadora">Ir a la calculadora</button></div></div>';
+   ipcCardHtml(c.ag)+'<div class="sec two"><div><h3>Próximos pagos</h3>'+prox4+'</div><div class="cta"><h3>Calculá tu sueldo</h3><p>Elegí el mes, cargá tu antigüedad y tus servicios y mirá cuánto cobrarías, con medio aguinaldo, viáticos y bonos.</p><button type="button" class="btn" data-go="calculadora">Ir a la calculadora</button></div></div>';
 }
 function renderEvolucion(){
   var c=ctx(), el=$('#evolucion-body'); $('#e-cat').textContent=c.cat?c.cat.nombre:'';
@@ -739,7 +772,7 @@ function buildAdmin(){
 function afterConfig(rebuild){
   okSave(); renderChrome(); refreshCalcSelects(); fillFromAgreement(false); renderAll(); if(rebuild) buildAdmin();
 }
-function renderAll(){renderResumen();renderEvolucion();renderBonos();renderCalendario();renderAcuerdo();renderCalcResults();}
+function renderAll(){renderIpcDetail();renderResumen();renderEvolucion();renderBonos();renderCalendario();renderAcuerdo();renderCalcResults();}
 function renderChrome(){
   var c=ctx(); $('#app-title').textContent=c.ag.nombre; document.title='CROCANTIA | '+c.ag.nombre;
   var h='';
@@ -749,7 +782,7 @@ function renderChrome(){
 }
 
 /* ===== 8. EVENTOS ===== */
-var VIEWS=['resumen','evolucion','calculadora','bonos','calendario','acuerdo'];
+var VIEWS=['resumen','evolucion','calculadora','bonos','calendario','inflacion','acuerdo'];
 function show(name){
   if(VIEWS.indexOf(name)<0) name='resumen';
   VIEWS.forEach(function(v){$('#v-'+v).hidden=v!==name;});
@@ -877,6 +910,82 @@ $('#extras .tabs').addEventListener('keydown',function(e){
   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return;
   var o=PLUS_VAC_ACTIVO?['fer','hx','vac']:['fer','hx'], c=o.findIndex(function(x){return $('#tab-'+x).getAttribute('aria-selected')==='true';}), k=o[(c+(e.key==='ArrowRight'?1:o.length-1))%o.length]; selectXTab(k); $('#tab-'+k).focus(); e.preventDefault();
 });
+
+/* ===== 8c. SEGUIMIENTO DE LA CLÁUSULA DE REVISIÓN POR INFLACIÓN ===== */
+var LS_IPC='crocantia.ipc.v1';
+var IPC_PUBLICADO={}; // datos oficiales del INDEC cargados en el código, por mes (ej.: '2026-11':'2,4'); se ven igual para todos
+var IPC_REF={clave:'2026-10',v:2.2}; // último dato oficial del INDEC anterior al período del acuerdo (no incide)
+var IPC_MARGEN_MES=0.3, IPC_MARGEN_ACUM=0.5; // puntos porcentuales para el amarillo
+function cleanIpc(o){ var r={}; if(!o||typeof o!=='object') return r; Object.keys(o).forEach(function(k){ if(validKey(k)&&typeof o[k]==='string') r[k]=o[k]; }); return r; }
+var ipc=cleanIpc(safeGet(LS_IPC));
+function ipcVal(k){ return IPC_PUBLICADO[k]!=null?String(IPC_PUBLICADO[k]):(ipc[k]||''); }
+function ipcParse(raw){ raw=String(raw||'').trim(); if(raw==='') return {v:null}; var p=parseAR(raw); if(p.error||p.value<-5||p.value>50) return {v:null,err:true}; return {v:p.value}; }
+function ipcLevel(v,ref,margen){ return v>ref?'r':(v>ref-margen?'y':'g'); }
+var IPC_LBL={g:'Por debajo del pactado',y:'Cerca del pactado',r:'Por encima del pactado',n:'Sin datos'};
+function ipcCalc(ag){
+  var c=ag.categorias[0], ms=c?c.meses:[], accP=1, accI=1, lead=true, kc=0, rows=[];
+  ms.forEach(function(m){
+    accP*=1+m.aumento/100; var p=ipcParse(ipcVal(m.clave)), has=p.v!=null;
+    if(has&&lead){ accI*=1+p.v/100; kc++; } else lead=false;
+    var okAcc=has&&rows.length===kc-1;
+    rows.push({clave:m.clave,aum:m.aumento,accP:(accP-1)*100,v:p.v,err:!!p.err,lvl:has?ipcLevel(p.v,m.aumento,IPC_MARGEN_MES):'n',accI:okAcc?(accI-1)*100:null});
+  });
+  var n=ms.length, P=(accP-1)*100, C=kc>0?(accI-1)*100:null, out={gap:kc>0?P-(accI-1)*100:null,rows:rows,n:n,kc:kc,P:P,C:C,Pk:kc>0?rows[kc-1].accP:null};
+  if(kc===0){ out.state='wait'; out.lvl='n'; }
+  else { out.lvl=ipcLevel(C,out.Pk,IPC_MARGEN_ACUM);
+    if(kc===n){ out.state=C>P?'over':'under'; out.diff=C-P; }
+    else if(C>=P){ out.state='over-early'; out.diff=C-P; }
+    else { out.state='open'; out.need=(Math.pow((1+P/100)/(1+C/100),1/(n-kc))-1)*100; } }
+  return out;
+}
+function ipcText(r){
+  var P=pct(r.P,2), pts=function(x){return (Math.round(Math.abs(x)*100)/100).toFixed(2).replace('.',',')+' puntos';};
+  if(!r.n) return 'No hay aumentos cargados para comparar.';
+  if(r.state==='wait') return 'Esperando el IPC de noviembre de 2026, el primer mes del período. Los aumentos pactados de noviembre a marzo acumulan '+P+': el gatillo se activa si la inflación acumulada del período supera ese valor.';
+  var base='Con '+r.kc+(r.kc===1?' mes':' meses')+' cargados, el aumento pactado acumulado a la fecha es '+pct(r.Pk,2)+'. ';
+  if(r.state==='open') return base+'Para superar el '+P+' del período completo, la inflación de los '+(r.n-r.kc)+(r.n-r.kc===1?' mes restante debería ser':' meses restantes debería promediar')+' más de '+pct(r.need,2)+' mensual.';
+  if(r.state==='over-early') return base+'Ya supera el '+P+' pactado para todo el período, por '+pts(r.diff)+'. Si los meses restantes no son negativos, el gatillo se activaría.';
+  if(r.state==='over') return 'Período completo. IPC acumulado '+pct(r.C,2)+' contra '+P+' pactado: lo supera por '+pts(r.diff)+'. Corresponde ajuste en abril de 2027, según el método que fije el acuerdo.';
+  return 'Período completo. IPC acumulado '+pct(r.C,2)+' contra '+P+' pactado: no lo supera (queda '+pts(r.diff)+' por debajo).';
+}
+function ipcGap(r){
+  if(r.C==null) return '<div class="ipc-gap"><div class="ipc-bar"><span class="ipc-fill ipc-n" style="width:0"></span></div><p class="ipc-gt">Tope del acuerdo: <b>'+pct(r.P,2)+'</b> de aumento acumulado (noviembre a marzo). Sin datos cargados todavía.</p></div>';
+  var pc=Math.max(0,Math.min(100,r.C/r.P*100)), pts=(Math.round(Math.abs(r.gap)*100)/100).toFixed(2).replace('.',',')+' puntos';
+  return '<div class="ipc-gap"><div class="ipc-bar"><span class="ipc-fill ipc-'+r.lvl+'" style="width:'+pc+'%"></span></div><p class="ipc-gt">IPC acumulado <b>'+pct(r.C,2)+'</b> de un tope de <b>'+pct(r.P,2)+'</b> · '+(r.gap>0?'faltan <b>'+pts+'</b> para el gatillo':'superado por <b>'+pts+'</b>')+'</p></div>';
+}
+function ipcHead(r){ return r.state==='over'?'Gatillo activado':r.state==='under'?'Gatillo no activado':IPC_LBL[r.lvl]; }
+function ipcCardHtml(ag){
+  var r=ipcCalc(ag);
+  return '<div class="sec ipc-card"><h3>Cláusula de revisión por inflación</h3><div class="ipc-box"><span class="ipc-chip ipc-'+r.lvl+'"><i></i>'+ipcHead(r)+'</span>'+ipcGap(r)+'<p>'+ipcText(r)+'</p><button type="button" class="btn ghost" data-go="inflacion">Ver la evolución del IPC</button></div></div>';
+}
+function renderIpcDetail(){
+  var el=$('#ipc-body'); if(!el) return; var r=ipcCalc(ctx().ag), h='';
+  h+='<div class="ipc-box" id="ipc-sum"></div><h3 class="ipc-t">Evolución mensual</h3><div class="ipc-list">';
+  h+='<div class="ipc-row ref"><div class="ipc-h"><strong>'+mesLabel(IPC_REF.clave)+'</strong><span class="ipc-chip ipc-n">Referencia · no incide en el acuerdo</span></div><div class="ipc-bar"><span class="ipc-fill ipc-n" id="ipc-fill-ref"></span></div><div class="ipc-nums"><span>Dato oficial del INDEC <b>'+pct(IPC_REF.v)+'</b></span></div></div>';
+  r.rows.forEach(function(x){
+    h+='<div class="ipc-row"><div class="ipc-h"><strong>'+mesLabel(x.clave)+'</strong><span class="ipc-chip" id="ipc-chip-'+x.clave+'"></span></div>'+
+      '<div class="ipc-bar"><span class="ipc-fill" id="ipc-fill-'+x.clave+'"></span><span class="ipc-tick" id="ipc-tick-'+x.clave+'" title="Aumento pactado"></span></div>'+
+      '<div class="ipc-nums"><span>Aumento pactado <b>'+pct(x.aum)+'</b></span>'+(IPC_PUBLICADO[x.clave]!=null?'<span>Dato oficial del INDEC <b>'+pct(parseAR(String(IPC_PUBLICADO[x.clave])).value)+'</b></span>':'<div class="field"><label for="ipc-'+x.clave+'">IPC del INDEC (%)</label><input id="ipc-'+x.clave+'" data-ipc="'+x.clave+'" inputmode="decimal" placeholder="Pendiente de publicación" value="'+esc(ipc[x.clave]||'')+'"></div>')+'</div>'+
+      '<p class="ipc-acc" id="ipc-acc-'+x.clave+'"></p></div>';
+  });
+  h+='</div><div class="ipc-leg"><p><b>Cómo se colorea cada mes:</b></p><p><span class="ipc-chip ipc-g"><i></i>Verde</span> el IPC del mes queda por debajo del aumento pactado por más de '+String(IPC_MARGEN_MES).replace('.',',')+' puntos.</p><p><span class="ipc-chip ipc-y"><i></i>Amarillo</span> queda cerca: hasta '+String(IPC_MARGEN_MES).replace('.',',')+' puntos por debajo o igual al aumento.</p><p><span class="ipc-chip ipc-r"><i></i>Rojo</span> el IPC del mes supera el aumento pactado.</p><p>La marca vertical de cada barra es el aumento pactado del mes. El semáforo de arriba compara el acumulado del IPC con el acumulado pactado hasta el último mes cargado (amarillo si queda a menos de '+String(IPC_MARGEN_ACUM).replace('.',',')+' puntos).</p></div>'+
+    '<p class="note">Los valores del IPC son los que publica el INDEC (variación mensual, nivel general, total nacional). Se cargan a mano cuando se publican y quedan guardados en este dispositivo. La comparación es una estimación orientativa: el método exacto lo define el texto del acuerdo.</p>';
+  el.innerHTML=h; updateIpcDetail();
+}
+function updateIpcDetail(){
+  var r=ipcCalc(ctx().ag), s=$('#ipc-sum'); if(!s) return;
+  s.innerHTML='<span class="ipc-chip ipc-'+r.lvl+'"><i></i>'+ipcHead(r)+'</span>'+ipcGap(r)+'<p>'+ipcText(r)+'</p>';
+  var mx=4; r.rows.forEach(function(x){ mx=Math.max(mx,x.aum,x.v||0); }); mx=Math.max(mx,IPC_REF.v); mx=Math.ceil(mx*1.1*2)/2;
+  var w=function(v){return Math.max(0,Math.min(100,v/mx*100))+'%';};
+  $('#ipc-fill-ref').style.width=w(IPC_REF.v);
+  r.rows.forEach(function(x){ var q=function(i){return $('#ipc-'+i+'-'+x.clave);};
+    var f=q('fill'), t=q('tick'), c=q('chip'), a=q('acc'), i=$('#ipc-'+x.clave); if(!f) return;
+    f.style.width=x.v!=null?w(x.v):'0%'; f.className='ipc-fill ipc-'+x.lvl; t.style.left=w(x.aum);
+    c.className='ipc-chip ipc-'+x.lvl; c.innerHTML='<i></i>'+IPC_LBL[x.lvl];
+    a.textContent='Acumulado pactado: '+pct(x.accP,2)+(x.accI!=null?' · Acumulado IPC: '+pct(x.accI,2):(x.v!=null&&!x.err?' · Cargá los meses anteriores para ver el acumulado':''));
+    if(i){ if(x.err) i.setAttribute('aria-invalid','true'); else i.removeAttribute('aria-invalid'); } });
+}
+document.addEventListener('input',function(e){ var k=e.target&&e.target.dataset&&e.target.dataset.ipc; if(!k) return; ipc[k]=e.target.value; safeSet(LS_IPC,ipc); updateIpcDetail(); renderResumen(); });
 
 /* ===== 9. INICIO ===== */
 renderChrome(); refreshCalcSelects(); syncEsc(); fillFromAgreement(true); renderAll(); buildAdmin(); route();
