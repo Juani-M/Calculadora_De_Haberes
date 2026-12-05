@@ -240,7 +240,7 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
     <a href="#calculadora" data-v="calculadora">Calculadora de haberes</a>
     <a href="#bonos" data-v="bonos">Bonos y pagos especiales</a>
     <a href="#calendario" data-v="calendario">Calendario de pagos</a>
-    <a href="#inflacion" data-v="inflacion">Inflación (IPC)</a>
+    <a href="#inflacion" data-v="inflacion">Gatillo inflación</a>
   </div>
 </nav>
 <main class="wrap">
@@ -329,21 +329,22 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
     <p class="lede">Todas las fechas de pago y vencimientos del acuerdo, en orden cronológico.</p>
     <div id="calendario-body"></div>
     <div class="sec">
-      <h3>Cláusula de revisión por inflación</h3>
-      <p class="quote">Si la inflación acumulada entre noviembre de 2026 y marzo de 2027 supera la recomposición salarial acordada, se ajustará la diferencia en abril de 2027.</p>
+      <h3>Cláusula gatillo</h3>
+      <p class="quote">Si la inflación acumulada entre noviembre de 2026 y marzo de 2027 supera la recomposición salarial acordada, la diferencia se reconocerá en abril de 2027.</p>
       <div class="prose" style="margin-top:12px">
-        <p>En palabras simples: esta cláusula busca que los salarios no pierdan poder adquisitivo frente a la inflación. Si los precios suben más que los aumentos pactados entre noviembre y marzo, la diferencia se compensa en abril de 2027.</p>
+        <p>En palabras simples: esta cláusula busca que los salarios no pierdan poder adquisitivo frente a la inflación. Si los precios suben más que los aumentos pactados entre noviembre y marzo, la diferencia se reconoce en abril de 2027.</p>
         <p id="clausula-extra" class="note"></p>
-        <p class="note"><button type="button" class="link" data-go="inflacion">Ver la evolución del IPC del INDEC</button></p>
+        <p class="note"><button type="button" class="link" data-go="inflacion">Explorar el gatillo por inflación</button></p>
       </div>
     </div>
   </section>
 
   <section class="view" id="v-inflacion" hidden>
-    <p class="eyebrow">Cláusula de revisión</p>
-    <h2>Inflación vs. aumento pactado</h2>
-    <p class="lede">Evolución del IPC mensual del INDEC desde noviembre de 2026, comparado con los aumentos del acuerdo. Si la inflación acumulada hasta marzo de 2027 supera lo pactado, la diferencia se ajusta en abril de 2027.</p>
-    <div id="ipc-body"></div>
+    <p class="eyebrow">Cláusula gatillo</p>
+    <h2>Gatillo inflación: ¿se activa?</h2>
+    <p class="lede">Si la inflación de noviembre a marzo le gana al aumento que ya se pactó, la diferencia se reconoce en abril de 2027. Seguí acá, mes a mes, con los datos oficiales del INDEC, qué tan cerca está de activarse.</p>
+    <p class="quote"><strong>Cláusula gatillo del acuerdo:</strong> «Si la inflación acumulada entre noviembre de 2026 y marzo de 2027 supera la recomposición salarial acordada, la diferencia se reconocerá en abril de 2027.»</p>
+    <div id="ipc-body" style="margin-top:16px"></div>
   </section>
 
   <section class="view" id="v-acuerdo" hidden>
@@ -625,7 +626,7 @@ function renderAcuerdo(){
     f('Vigencia de los aumentos',m.length?mesLabel(m[0].clave)+' a '+mesLabel(m[m.length-1].clave):'—')+f('Revisión prevista',rev?mesLabel(rev.mes):'—')+
     f('Descuentos de ley',DESCUENTO_LEY+' % (fijo)')+f('Bonos','No remunerativos, sin descuento. El bono compensador corresponde a todas las categorías.');
   var pr=m.filter(function(x){return x.aumento!=null;});
-  $('#clausula-extra').textContent=pr.length>1?'Aumentos pactados en el período (según los valores cargados): '+pr.map(function(x){return pct(x.aumento);}).join(', ')+'. Compuestos: '+pct((pr.reduce(function(a,x){return a*(1+x.aumento/100);},1)-1)*100,2)+'. El método exacto de comparación con la inflación figura en el texto del acuerdo.':'';
+  $('#clausula-extra').textContent=pr.length>1?'Aumentos pactados en el período (según los valores cargados): '+pr.map(function(x){return pct(x.aumento);}).join(', ')+'. Compuestos: '+pct((pr.reduce(function(a,x){return a*(1+x.aumento/100);},1)-1)*100,2)+'. La cláusula no detalla el método de comparación: en la pestaña Gatillo inflación se toman estos aumentos compuestos como la recomposición acordada.':'';
 }
 
 /* ===== 6. CALCULADORA ===== */
@@ -945,7 +946,7 @@ function ipcText(r){
   var base='Con '+r.kc+(r.kc===1?' mes':' meses')+' cargados, el aumento pactado acumulado a la fecha es '+pct(r.Pk,2)+'. ';
   if(r.state==='open') return base+'Para superar el '+P+' del período completo, la inflación de los '+(r.n-r.kc)+(r.n-r.kc===1?' mes restante debería ser':' meses restantes debería promediar')+' más de '+pct(r.need,2)+' mensual.';
   if(r.state==='over-early') return base+'Ya supera el '+P+' pactado para todo el período, por '+pts(r.diff)+'. Si los meses restantes no son negativos, el gatillo se activaría.';
-  if(r.state==='over') return 'Período completo. IPC acumulado '+pct(r.C,2)+' contra '+P+' pactado: lo supera por '+pts(r.diff)+'. Corresponde ajuste en abril de 2027, según el método que fije el acuerdo.';
+  if(r.state==='over') return 'Período completo. IPC acumulado '+pct(r.C,2)+' contra '+P+' pactado: lo supera por '+pts(r.diff)+'. La diferencia se reconocerá en abril de 2027, según la cláusula gatillo del acuerdo.';
   return 'Período completo. IPC acumulado '+pct(r.C,2)+' contra '+P+' pactado: no lo supera (queda '+pts(r.diff)+' por debajo).';
 }
 function ipcGap(r){
@@ -956,7 +957,7 @@ function ipcGap(r){
 function ipcHead(r){ return r.state==='over'?'Gatillo activado':r.state==='under'?'Gatillo no activado':IPC_LBL[r.lvl]; }
 function ipcCardHtml(ag){
   var r=ipcCalc(ag);
-  return '<div class="sec ipc-card"><h3>Cláusula de revisión por inflación</h3><div class="ipc-box"><span class="ipc-chip ipc-'+r.lvl+'"><i></i>'+ipcHead(r)+'</span>'+ipcGap(r)+'<p>'+ipcText(r)+'</p><button type="button" class="btn ghost" data-go="inflacion">Ver la evolución del IPC</button></div></div>';
+  return '<div class="sec ipc-card"><h3>Gatillo inflación: ¿qué tan cerca está?</h3><div class="ipc-box"><span class="ipc-chip ipc-'+r.lvl+'"><i></i>'+ipcHead(r)+'</span>'+ipcGap(r)+'<p>'+ipcText(r)+'</p><button type="button" class="btn ghost" data-go="inflacion">Explorar el gatillo</button></div></div>';
 }
 function renderIpcDetail(){
   var el=$('#ipc-body'); if(!el) return; var r=ipcCalc(ctx().ag), h='';
@@ -969,7 +970,7 @@ function renderIpcDetail(){
       '<p class="ipc-acc" id="ipc-acc-'+x.clave+'"></p></div>';
   });
   h+='</div><div class="ipc-leg"><p><b>Cómo se colorea cada mes:</b></p><p><span class="ipc-chip ipc-g"><i></i>Verde</span> el IPC del mes queda por debajo del aumento pactado por más de '+String(IPC_MARGEN_MES).replace('.',',')+' puntos.</p><p><span class="ipc-chip ipc-y"><i></i>Amarillo</span> queda cerca: hasta '+String(IPC_MARGEN_MES).replace('.',',')+' puntos por debajo o igual al aumento.</p><p><span class="ipc-chip ipc-r"><i></i>Rojo</span> el IPC del mes supera el aumento pactado.</p><p>La marca vertical de cada barra es el aumento pactado del mes. El semáforo de arriba compara el acumulado del IPC con el acumulado pactado hasta el último mes cargado (amarillo si queda a menos de '+String(IPC_MARGEN_ACUM).replace('.',',')+' puntos).</p></div>'+
-    '<p class="note">Los valores del IPC son los que publica el INDEC (variación mensual, nivel general, total nacional). Se cargan a mano cuando se publican y quedan guardados en este dispositivo. La comparación es una estimación orientativa: el método exacto lo define el texto del acuerdo.</p>';
+    '<p class="note">Los valores del IPC son los que publica el INDEC (variación mensual, nivel general, total nacional). Se cargan a mano cuando se publican y quedan guardados en este dispositivo. Para comparar tomamos como recomposición acordada los cinco aumentos de noviembre a marzo compuestos (10,84 %). Es una estimación orientativa: la cláusula no detalla el método de cálculo.</p>';
   el.innerHTML=h; updateIpcDetail();
 }
 function updateIpcDetail(){
