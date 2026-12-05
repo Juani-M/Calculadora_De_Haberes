@@ -11,7 +11,7 @@ Calculadora de haberes para las categorías de la escala (Inspector, Conductor G
 - Título secundario para las categorías de Administración (monto de la escala visible en Resumen general, no remunerativo, opcional con un tilde en la calculadora).
 - Viático para conductores en dos versiones, unificado (almuerzo o cena) y completo (almuerzo/cena + desayuno/merienda); las demás categorías no muestran viáticos.
 - Pestaña Gatillo inflación: seguimiento de la cláusula gatillo, con el IPC mensual del INDEC acumulado contra el aumento pactado y un semáforo. Los datos oficiales se cargan en `IPC_PUBLICADO` dentro de `index.html`.
-- Para conductores, valor de una jornada laboral (total estimado a cobrar ÷ servicios) y sueldo neto estimado resaltado en celeste.
+- Valor de una jornada laboral: para conductores (sueldo neto + viáticos) ÷ servicios; para las demás categorías, sueldo neto ÷ 24 días. El sueldo neto estimado se resalta en celeste.
 - Escalafón: 1 % del sueldo básico por cada año de antigüedad (solo se ingresan los años).
 - Bonos y pagos especiales, calendario de pagos y cláusula de revisión por inflación.
 - Botón para compartir el resumen por WhatsApp.

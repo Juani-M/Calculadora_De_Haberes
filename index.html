@@ -392,6 +392,7 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
 var DESCUENTO_LEY = 19; // fijo: no existe ningún control para modificarlo
 var ESCALAFON_POR_ANIO = 1; // % del básico por cada año de antigüedad; fijo
 var PLUS_VAC_ACTIVO = false; // pausado: poner en true (y volver a 3 columnas en .tabs, título y aria-label) para reactivar el plus vacacional
+var DIAS_TRABAJADOS_MES = 24; // jornada de las categorías sin servicios: sueldo neto ÷ 24 días
 var DIVISOR_VACACIONES = 25; // plus vacacional = sueldo bruto del mes ÷ 25 × días; fijo
 var HORAS_MES = 192, HORAS_FERIADO = 8, RECARGO_FERIADO = 1, RECARGO_EXTRA = 1.5; // fijos: divisor del valor hora, horas por feriado y recargos
 function deepFreeze(o){ Object.getOwnPropertyNames(o).forEach(function(k){ if(o[k]&&typeof o[k]==='object') deepFreeze(o[k]); }); return Object.freeze(o); }
@@ -743,9 +744,11 @@ function renderCalcResults(){
   if(I.bonoComp) h+=row('Bono compensador de aguinaldo','Solo en este pago',na(L.bonoC));
   h+='</dl></section>';
   var jh='';
-  if(!r.noVia&&I.servicios>0&&L.total!=null){
+  if(!r.noVia&&I.servicios>0&&L.total!=null&&L.neto!=null&&L.viaticos!=null){
     var nS=I.servicios;
-    jh='<section class="jornada"><p class="j-l">Valor de una jornada laboral</p><p class="j-v">'+money(Math.round(L.total/nS))+'</p><p class="j-s">Total estimado a cobrar ÷ '+nS+(nS===1?' servicio':' servicios')+'</p></section>';
+    jh='<section class="jornada"><p class="j-l">Valor de una jornada laboral</p><p class="j-v">'+money(Math.round((L.neto+L.viaticos)/nS))+'</p><p class="j-s">(Sueldo neto + viáticos) ÷ '+nS+(nS===1?' servicio':' servicios')+'</p></section>';
+  } else if(r.noVia&&L.total!=null&&L.neto!=null){
+    jh='<section class="jornada"><p class="j-l">Valor de una jornada laboral</p><p class="j-v">'+money(Math.round(L.neto/DIAS_TRABAJADOS_MES))+'</p><p class="j-s">Sueldo neto ÷ '+DIAS_TRABAJADOS_MES+' días trabajados por mes</p></section>';
   }
   var fm=['Sueldo neto']; if(I.sac) fm.push('SAC neto'); if(!r.noVia) fm.push('viáticos'); if(I.titulo) fm.push('título secundario'); if(I.bonoMensual) fm.push('bono mensual'); if(I.bonoComp) fm.push('bono compensador');
   h+='<section class="total"><p class="t-l">Total estimado a cobrar</p><p class="t-v">'+(L.total!=null?money(L.total):'—')+'</p><p class="t-f">'+fm.join(' + ')+'</p>'+(L.total==null?'<p class="t-m">Completá los datos para ver el total.</p>':'')+'</section>'+jh;
