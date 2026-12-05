@@ -181,6 +181,14 @@ dd{margin:0;text-align:right;font-weight:600;white-space:nowrap}
 .via2 b{font:800 26px/1.1 var(--f-display);font-variant-numeric:tabular-nums}
 .via-tipo{border:0;padding:0;margin:0 0 16px;min-width:0}
 .via-tipo legend{font:700 15px var(--f-body);padding:0;margin-bottom:6px}
+.ln.neto{background:#e4f1fc;border:1px solid #6fb1e3;border-radius:8px;padding:12px 14px;margin-top:8px;color:#0a3b66}
+.ln.neto dt small{color:#2c5d86}
+.ln.neto dd{font:800 clamp(22px,4.4vw,28px)/1.1 var(--f-display);color:#0a4d8c;font-variant-numeric:tabular-nums}
+.jornada{background:var(--surface-2);border-radius:10px;padding:16px 18px;margin-top:12px}
+.jornada .j-l{font:700 13px var(--f-body);letter-spacing:.06em;text-transform:uppercase;margin:0}
+.jornada .j-v{font:800 clamp(26px,5vw,34px)/1.1 var(--f-display);margin:6px 0 0;font-variant-numeric:tabular-nums}
+.jornada .j-s{color:var(--ink-2);font-size:14px;margin:4px 0 0}
+.jornada .j-n{color:var(--ink-2);font-size:13.5px;margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}
 .note{color:var(--ink-2);font-size:13.5px;margin-top:14px;max-width:70ch}
 .miss{background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:14px}
 .pay{padding:20px 0;border-top:1px solid var(--line)}
@@ -727,15 +735,20 @@ function renderCalcResults(){
   var h='<h3 style="margin-bottom:12px">Liquidación estimada · '+mesLabel(mes.clave)+'</h3>';
   if(!r.ok&&(r.miss.length||Object.keys(r.errs).length)) h+='<div class="miss">'+(Object.keys(r.errs).length?'Corregí los campos marcados.':'Falta completar: '+r.miss.join(', ')+'.')+'</div>';
   h+='<section class="grp"><header><h4>Conceptos remunerativos</h4><span class="tag">Base del descuento de ley</span></header><dl>'+row('Sueldo básico','Valor del mes',na(L.basico))+row('Adicional por escalafón','Años × '+ESCALAFON_POR_ANIO+' % × '+(I.extraHoras>0?'(básico + horas extras)':'básico'),na(L.esc))+(I.feriados>0?row('Feriados trabajados',I.feriados+(I.feriados===1?' feriado':' feriados')+' × '+HORAS_FERIADO+' h × valor hora (recargo del 100 %)',na(L.feriados)):'')+(I.extraHoras>0?row('Horas extras al 50 %',fmtHM(I.extraHoras)+' h × valor hora × 1,5',na(L.extras)):'')+row('Sueldo bruto remunerativo','Básico + escalafón'+(I.feriados>0?' + feriados':'')+(I.extraHoras>0?' + horas extras':''),na(L.bruto),'strong')+(I.vacDias>0?row('Plus vacacional',I.vacDias+(I.vacDias===1?' día':' días')+' × (sueldo bruto ÷ '+DIVISOR_VACACIONES+')',na(L.plusVac))+row('Total remunerativo','Sueldo bruto + plus vacacional',na(L.remun),'strong'):'')+'</dl></section>';
-  h+='<section class="grp desc"><header><h4>Descuentos</h4><span class="tag">Se restan del bruto</span></header><dl>'+row('Descuentos de ley ('+DESCUENTO_LEY+' %)',(I.vacDias>0?'Total remunerativo':'Bruto')+' × '+DESCUENTO_LEY+' %',neg(L.descLey),'neg')+row('Sueldo neto estimado',(I.vacDias>0?'Total remunerativo':'Bruto')+' × '+(100-DESCUENTO_LEY)+' %',na(L.neto),'strong res')+'</dl></section>';
+  h+='<section class="grp desc"><header><h4>Descuentos</h4><span class="tag">Se restan del bruto</span></header><dl>'+row('Descuentos de ley ('+DESCUENTO_LEY+' %)',(I.vacDias>0?'Total remunerativo':'Bruto')+' × '+DESCUENTO_LEY+' %',neg(L.descLey),'neg')+row('Sueldo neto estimado',(I.vacDias>0?'Total remunerativo':'Bruto')+' × '+(100-DESCUENTO_LEY)+' %',na(L.neto),'strong res neto')+'</dl></section>';
   if(I.sac) h+='<section class="grp desc"><header><h4>Medio aguinaldo (SAC)</h4><span class="tag">Aparte del sueldo mensual</span></header><dl>'+row('Medio aguinaldo bruto','(Sueldo bruto remunerativo) ÷ 2'+((I.feriados>0||I.extraHoras>0)?', con feriados y horas extras':''),na(L.sacBruto))+row('Descuentos del SAC ('+DESCUENTO_LEY+' %)','SAC bruto × '+DESCUENTO_LEY+' %',neg(L.sacDesc),'neg')+row('Medio aguinaldo neto','SAC bruto × '+(100-DESCUENTO_LEY)+' %',na(L.sacNeto),'strong res')+'</dl></section>';
   h+='<section class="grp nrem"><header><h4>Conceptos no remunerativos</h4><span class="tag">Sin descuento</span></header><dl>'+(r.noVia?'':row('Total de viáticos',I.servicios!=null&&I.viaticoC!=null?I.servicios+' × '+money(I.viaticoC):'Viático diario × servicios',na(L.viaticos)));
   if(I.titulo) h+=row('Título secundario','Monto de la escala de '+mesLabel(mes.clave)+', sin descuento',na(L.tituloM));
   if(I.bonoMensual) h+=row('Bono mensual no remunerativo','Corresponde a '+mesLabel(mes.clave),na(L.bonoM));
   if(I.bonoComp) h+=row('Bono compensador de aguinaldo','Solo en este pago',na(L.bonoC));
   h+='</dl></section>';
+  var jh='';
+  if(!r.noVia&&I.servicios>0&&L.total!=null){
+    var nS=I.servicios;
+    jh='<section class="jornada"><p class="j-l">Valor de una jornada laboral</p><p class="j-v">'+money(Math.round(L.total/nS))+'</p><p class="j-s">Total estimado a cobrar ÷ '+nS+(nS===1?' servicio':' servicios')+'</p></section>';
+  }
   var fm=['Sueldo neto']; if(I.sac) fm.push('SAC neto'); if(!r.noVia) fm.push('viáticos'); if(I.titulo) fm.push('título secundario'); if(I.bonoMensual) fm.push('bono mensual'); if(I.bonoComp) fm.push('bono compensador');
-  h+='<section class="total"><p class="t-l">Total estimado a cobrar</p><p class="t-v">'+(L.total!=null?money(L.total):'—')+'</p><p class="t-f">'+fm.join(' + ')+'</p>'+(L.total==null?'<p class="t-m">Completá los datos para ver el total.</p>':'')+'</section>';
+  h+='<section class="total"><p class="t-l">Total estimado a cobrar</p><p class="t-v">'+(L.total!=null?money(L.total):'—')+'</p><p class="t-f">'+fm.join(' + ')+'</p>'+(L.total==null?'<p class="t-m">Completá los datos para ver el total.</p>':'')+'</section>'+jh;
   if(r.ok){ lastMsg=buildMsg(r,mes,c.ag,c.cat); h+='<div class="actions"><a class="btn" id="wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text='+encodeURIComponent(lastMsg)+'">Compartir por WhatsApp</a><button type="button" class="btn ghost" id="copy">Copiar resumen</button></div><p class="hint" id="copy-msg" role="status"></p>'; }
   else { lastMsg=''; h+='<div class="actions"><span class="btn" aria-disabled="true">Compartir por WhatsApp</span></div>'; }
   if(I.sac) h+='<p class="note">El medio aguinaldo toma la remuneración de este mes. Si tu mejor mes del semestre fue otro, el importe de tu recibo puede diferir.</p>';
