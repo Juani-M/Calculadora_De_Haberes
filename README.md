@@ -8,7 +8,8 @@ Calculadora de haberes para las categorías de la escala (Inspector, Conductor G
 - Evolución salarial (tabla comparativa y línea de tiempo) con variación acumulada.
 - Calculadora de haberes: sueldo bruto, descuentos de ley (19 % fijo), sueldo neto, medio aguinaldo (SAC) de diciembre, viáticos, bonos y total estimado a cobrar.
 - Feriados trabajados y horas extras al 50 % cargados a mano. (El plus vacacional está pausado.)
-- Título secundario para las categorías de Administración (monto de la escala, no remunerativo, opcional con un tilde).
+- Título secundario para las categorías de Administración (monto de la escala visible en Resumen general, no remunerativo, opcional con un tilde en la calculadora).
+- Viático para conductores en dos versiones, unificado (almuerzo o cena) y completo (almuerzo/cena + desayuno/merienda); las demás categorías no muestran viáticos.
 - Pestaña Gatillo inflación: seguimiento de la cláusula gatillo, con el IPC mensual del INDEC acumulado contra el aumento pactado y un semáforo. Los datos oficiales se cargan en `IPC_PUBLICADO` dentro de `index.html`.
 - Escalafón: 1 % del sueldo básico por cada año de antigüedad (solo se ingresan los años).
 - Bonos y pagos especiales, calendario de pagos y cláusula de revisión por inflación.

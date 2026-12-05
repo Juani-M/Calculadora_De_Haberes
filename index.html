@@ -175,6 +175,12 @@ dd{margin:0;text-align:right;font-weight:600;white-space:nowrap}
 .ipc-acc{margin:0;color:var(--ink-2);font-size:13.5px}
 .ipc-leg{margin-top:18px;display:grid;gap:8px;font-size:14px}
 .ipc-leg p{margin:0}
+.via2{display:grid;gap:10px;margin-top:6px}
+.via2 div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px}
+.via2 span{color:var(--ink-2);font-size:14px}
+.via2 b{font:800 26px/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.via-tipo{border:0;padding:0;margin:0 0 16px;min-width:0}
+.via-tipo legend{font:700 15px var(--f-body);padding:0;margin-bottom:6px}
 .note{color:var(--ink-2);font-size:13.5px;margin-top:14px;max-width:70ch}
 .miss{background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:14px}
 .pay{padding:20px 0;border-top:1px solid var(--line)}
@@ -263,7 +269,7 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
   <section class="view" id="v-calculadora" hidden>
     <p class="eyebrow">Estimación orientativa</p>
     <h2>Calculadora de haberes</h2>
-    <p class="lede">Elegí el mes, cargá tus años de antigüedad (escalafón) y la cantidad de servicios. El total se actualiza mientras escribís.</p>
+    <p class="lede">Elegí el mes y cargá tus años de antigüedad (escalafón). Si sos conductor, también tus servicios. El total se actualiza mientras escribís.</p>
     <div class="calc-grid">
       <div class="calc-left">
       <form class="panel" id="calc-form" novalidate autocomplete="off">
@@ -275,12 +281,18 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
           <p class="hint" id="h-basico"></p><p class="err" id="e-basico" role="alert"></p>
         </div>
         <div class="field"><label for="in-esc">Años de antigüedad (escalafón)</label><input id="in-esc" inputmode="numeric" placeholder="0" aria-describedby="h-esc e-esc"><p class="hint" id="h-esc"></p><p class="err" id="e-esc" role="alert"></p></div>
-        <div class="field">
+        <div class="field" id="f-serv">
           <label for="in-serv">Cantidad de servicios del mes</label>
           <input id="in-serv" inputmode="numeric" placeholder="0" aria-describedby="h-serv e-serv">
           <p class="hint" id="h-serv"></p><p class="err" id="e-serv" role="alert"></p>
         </div>
-        <div class="field">
+        <fieldset class="field via-tipo" id="f-viatipo" hidden>
+          <legend>Tipo de viático que cobrás</legend>
+          <label class="chk" for="vt-unif"><input type="radio" name="viatipo" id="vt-unif" value="unif"> Unificado: almuerzo o cena</label>
+          <label class="chk" for="vt-comp"><input type="radio" name="viatipo" id="vt-comp" value="comp"> Completo: almuerzo/cena + desayuno/merienda</label>
+          <p class="hint">Depende de tu empresa. El valor diario se completa solo según tu elección y lo podés modificar.</p>
+        </fieldset>
+        <div class="field" id="f-viat">
           <label for="in-viatico">Viático diario del mes</label>
           <div class="money"><span aria-hidden="true">$</span><input id="in-viatico" inputmode="decimal" aria-describedby="h-viatico e-viatico"></div>
           <p class="hint" id="h-viatico"></p><p class="err" id="e-viatico" role="alert"></p>
@@ -378,17 +390,17 @@ function deepFreeze(o){ Object.getOwnPropertyNames(o).forEach(function(k){ if(o[
 var AUMENTOS=[2.2,2.2,2.0,2.0,2.0], CLAVES=['2026-11','2026-12','2027-01','2027-02','2027-03'];
 /* Cada categoría parte del último valor cobrado (octubre 2026, escala anterior) y aplica los aumentos acumulativos del acuerdo. */
 /* Valores de la escala salarial confirmada (en pesos enteros). Cada aumento se calcula sobre (básico + bono mensual) y el bono se descuenta: nuevo básico = (básico + bono) × (1 + %) − bono. */
-var DATA_VER=3;
+var DATA_VER=4;
 var TITULOS=[66000,67451,68801,70177,71580]; // título secundario (Administración), no remunerativo
-function mkCat(id,nombre,grupo,octBasico,bono,octViatico,basicos,viaticos,titulos){
+function mkCat(id,nombre,grupo,octBasico,bono,octViatico,basicos,viaticos,titulos,viaticosDM){
   return {id:id,nombre:nombre,grupo:grupo,bonoMensual:bono,base:{clave:'2026-10',basico:octBasico,viatico:octViatico},
-    meses:CLAVES.map(function(k,i){return {clave:k,aumento:AUMENTOS[i],basico:basicos[i],viatico:viaticos?viaticos[i]:null,titulo:titulos?titulos[i]:null,sac:i===1};})};
+    meses:CLAVES.map(function(k,i){return {clave:k,aumento:AUMENTOS[i],basico:basicos[i],viatico:viaticos?viaticos[i]:null,titulo:titulos?titulos[i]:null,viaticoDM:viaticosDM?viaticosDM[i]:null,sac:i===1};})};
 }
 var ORIGINAL = deepFreeze([{
   id:'2026-2027', nombre:'Acuerdo Salarial 2026-2027', original:true,
   categorias:[
     mkCat('inspector','Inspector','Tráfico',1610410,192250,null,[1650069,1690600,1728257,1766667,1805845],null),
-    mkCat('conductor-guarda-unico','Conductor Guarda Único Media Distancia','Tráfico',1946139,null,17079,[1993756,2042419,2087633,2133750,2180790],[17455,17839,18196,18560,18931]),
+    mkCat('conductor-guarda-unico','Conductor Guarda Único Media Distancia','Tráfico',1946139,null,17079,[1993756,2042419,2087633,2133750,2180790],[17455,17839,18196,18560,18931],null,[4742,4847,4944,5043,5143]),
     mkCat('auxiliar-primero','Auxiliar Primero','Administración',1700621,203019,null,[1742501,1785302,1825069,1865631,1907004],null,TITULOS),
     mkCat('auxiliar-segundo','Auxiliar Segundo','Administración',1643748,196230,null,[1684227,1725598,1764034,1803239,1843229],null,TITULOS),
     mkCat('auxiliar-tercero','Auxiliar Tercero','Administración',1616286,192951,null,[1656089,1696768,1734563,1773113,1812434],null,TITULOS),
@@ -482,7 +494,7 @@ function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).sli
 function sanitizeAg(a){
   var isOrig=ORIGINAL.some(function(o){return o.id===a.id;});
   return {id:String(a.id),nombre:String(a.nombre||'Acuerdo'),original:isOrig,
-    categorias:(a.categorias||[]).map(function(c){return {id:String(c.id),nombre:String(c.nombre),grupo:c.grupo?String(c.grupo):'',bonoMensual:num(c.bonoMensual),base:(c.base&&validKey(c.base.clave))?{clave:c.base.clave,basico:num(c.base.basico),viatico:num(c.base.viatico)}:null,meses:(c.meses||[]).filter(function(m){return validKey(m.clave);}).map(function(m){return {clave:m.clave,aumento:num(m.aumento),basico:num(m.basico),viatico:num(m.viatico),titulo:num(m.titulo),sac:!!m.sac};}).sort(byKey)};}),
+    categorias:(a.categorias||[]).map(function(c){return {id:String(c.id),nombre:String(c.nombre),grupo:c.grupo?String(c.grupo):'',bonoMensual:num(c.bonoMensual),base:(c.base&&validKey(c.base.clave))?{clave:c.base.clave,basico:num(c.base.basico),viatico:num(c.base.viatico)}:null,meses:(c.meses||[]).filter(function(m){return validKey(m.clave);}).map(function(m){return {clave:m.clave,aumento:num(m.aumento),basico:num(m.basico),viatico:num(m.viatico),titulo:num(m.titulo),viaticoDM:num(m.viaticoDM),sac:!!m.sac};}).sort(byKey)};}),
     bonos:{mensual:num(a.bonos&&a.bonos.mensual),compensador:num(a.bonos&&a.bonos.compensador)},
     pagos:(a.pagos||[]).map(function(p){return {id:String(p.id||uid()),tipo:TIPOS[p.tipo]?p.tipo:'bono_mensual',concepto:String(p.concepto||''),fecha:parseISO(p.fecha)?p.fecha:null,mes:validKey(p.mes)?p.mes:null};})};
 }
@@ -498,7 +510,7 @@ function loadCfg(){
     var ord=o.categorias.map(function(x){return x.id;}); a.categorias=a.categorias.filter(function(x){return ord.indexOf(x.id)>=0;}); a.categorias.sort(function(x,y){var i=ord.indexOf(x.id),j=ord.indexOf(y.id); return (i<0?99:i)-(j<0?99:j);}); });
   if(safeGet(LS_DATAV)!==DATA_VER){ c.agreements.forEach(function(a){ var o=ORIGINAL.filter(function(x){return x.id===a.id;})[0]; if(!o) return;
       a.categorias.forEach(function(sc){ var oc=o.categorias.filter(function(x){return x.id===sc.id;})[0]; if(!oc) return;
-        sc.meses.forEach(function(m){ var om=oc.meses.filter(function(x){return x.clave===m.clave;})[0]; if(om&&om.basico!=null) m.basico=om.basico; if(om&&om.viatico!=null) m.viatico=om.viatico; if(om&&om.titulo!=null) m.titulo=om.titulo; }); }); });
+        sc.meses.forEach(function(m){ var om=oc.meses.filter(function(x){return x.clave===m.clave;})[0]; if(om&&om.basico!=null) m.basico=om.basico; if(om&&om.viatico!=null) m.viatico=om.viatico; if(om&&om.titulo!=null) m.titulo=om.titulo; if(om&&om.viaticoDM!=null) m.viaticoDM=om.viaticoDM; }); }); });
     safeSet(LS_CFG,c); safeSet(LS_DATAV,DATA_VER); }
   if(!c.agreements.some(function(a){return a.id===c.activeId;})) c.activeId=c.agreements[0].id;
   var ag=c.agreements.filter(function(a){return a.id===c.activeId;})[0];
@@ -510,16 +522,18 @@ var sv=safeGet(LS_CALC)||{};
 function cleanXs(o){ var r={fer:{},hx:{},vac:{}}; if(!o||typeof o!=='object') return r;
   ['fer','hx','vac'].forEach(function(k){ var m=o[k]; if(!m||typeof m!=='object') return; Object.keys(m).forEach(function(mes){ if(validKey(mes)&&typeof m[mes]==='string') r[k][mes]=m[mes]; }); });
   return r; }
-var calc={xs:cleanXs(sv.xs),mes:null,escRaw:String(sv.aniosRaw||''),servRaw:String(sv.servRaw||''),retroServ:String(sv.retroServ||''),retroViat:String(sv.retroViat||''),titulo:sv.titulo===true};
+var calc={xs:cleanXs(sv.xs),mes:null,escRaw:String(sv.aniosRaw||''),servRaw:String(sv.servRaw||''),retroServ:String(sv.retroServ||''),retroViat:String(sv.retroViat||''),titulo:sv.titulo===true,viaTipo:sv.viaTipo==='comp'?'comp':'unif'};
 var ed={basico:false,viatico:false};
 function saveCfg(){safeSet(LS_CFG,cfg);}
-function saveCalc(){safeSet(LS_CALC,{xs:calc.xs,aniosRaw:calc.escRaw,servRaw:calc.servRaw,retroServ:calc.retroServ,retroViat:calc.retroViat,titulo:calc.titulo});}
+function saveCalc(){safeSet(LS_CALC,{xs:calc.xs,aniosRaw:calc.escRaw,servRaw:calc.servRaw,retroServ:calc.retroServ,retroViat:calc.retroViat,titulo:calc.titulo,viaTipo:calc.viaTipo});}
 function activeAg(){return cfg.agreements.filter(function(a){return a.id===cfg.activeId;})[0];}
 function activeCat(ag){return ag.categorias.filter(function(c){return c.id===cfg.catId;})[0]||ag.categorias[0]||null;}
 function ctx(){var ag=activeAg(), cat=activeCat(ag); return {ag:ag,cat:cat,meses:cat?cat.meses:[],today:hoyISO()};}
 function vigenteIdx(meses,today){var k=-1; meses.forEach(function(m,i){ if(m.clave+'-01'<=today) k=i; }); return k;}
 function bonoMensualDe(ag,cat){return (cat&&cat.bonoMensual!=null)?cat.bonoMensual:ag.bonos.mensual;}
 function tieneTitulo(cat){return !!cat&&cat.meses.some(function(m){return m.titulo!=null;});}
+/* Viático de la escala: «unificado» = almuerzo o cena; «completo» = almuerzo/cena + desayuno/merienda */
+function viaticoTot(m,tipo){ if(!m||m.viatico==null) return null; return (tipo==='comp'&&m.viaticoDM!=null)?m.viatico+m.viaticoDM:m.viatico; }
 function tieneViatico(cat){return !!cat&&cat.meses.some(function(m){return m.viatico!=null;});}
 function catOptions(ag,sel){var h='',g=null; ag.categorias.forEach(function(x){ if(x.grupo&&x.grupo!==g){ if(g!==null) h+='</optgroup>'; h+='<optgroup label="'+esc(x.grupo)+'">'; g=x.grupo; } h+='<option value="'+esc(x.id)+'"'+(x.id===sel?' selected':'')+'>'+esc(x.nombre)+'</option>'; }); if(g!==null) h+='</optgroup>'; return h;}
 function sig(a){return JSON.stringify(sanitizeAg(a));}
@@ -537,6 +551,11 @@ function payAmount(p,ag){
 function emptyMsg(){return '<div class="empty"><p>Este acuerdo todavía no tiene valores cargados para esta categoría.</p><p style="margin-top:8px"><button type="button" class="link" data-act="goto-config">Cargar valores en Configuración</button></p></div>';}
 
 /* ===== 5. VISTAS ===== */
+function viaKpi(m){
+  var u=m&&m.viatico!=null?money(toC(m.viatico)):'—', t=m&&m.viatico!=null&&m.viaticoDM!=null?money(toC(m.viatico+m.viaticoDM)):null;
+  if(t==null) return kpi('Viático diario',u,m?mesLabel(m.clave):'');
+  return '<div class="kpi"><p class="k-l">Viático diario</p><div class="via2"><div><span>Unificado · almuerzo o cena</span><b>'+u+'</b></div><div><span>Completo · almuerzo/cena + desayuno/merienda</span><b>'+t+'</b></div></div><p class="k-s">'+mesLabel(m.clave)+' · en la calculadora elegís cuál cobrás</p></div>';
+}
 function kpi(l,v,s,c){return '<div class="kpi '+(c||'')+'"><p class="k-l">'+l+'</p><p class="k-v">'+v+'</p><p class="k-s">'+(s||'')+'</p></div>';}
 function payRow(p,ag,pp,today){
   var end=p.fecha||(p.mes?p.mes+'-31':'9999'), isNext=!!pp&&p.fecha===pp.fecha&&p.tipo!=='revision', past=end<today&&!isNext;
@@ -553,13 +572,14 @@ function renderResumen(){
   var ult=kpi('Último aumento',cur?pct(cur.aumento):'—',cur?'Aplicado en '+mesLabel(cur.clave):'Todavía no hay aumentos vigentes');
   var prox=nxt?kpi('Próximo aumento previsto',pct(nxt.aumento),mesLabel(nxt.clave)+(nxt.basico!=null?' · el básico pasa a '+money(toC(nxt.basico)):'')):
     kpi('Próximo aumento previsto','Revisión',rev?'Por inflación, prevista para '+mesLabel(rev.mes)+'. El porcentaje no está definido.':'No hay más aumentos cargados');
-  var via=tieneViatico(c.cat)?kpi('Viático diario',cur?money(toC(cur.viatico)):'—',cur?mesLabel(cur.clave):''):kpi('Viático diario','No corresponde','La escala no incluye viático para esta categoría');
+  var via=tieneViatico(c.cat)?viaKpi(cur):'';
+  var tit=tieneTitulo(c.cat)?kpi('Título secundario',cur&&cur.titulo!=null?money(toC(cur.titulo)):'—',cur?mesLabel(cur.clave)+' · no remunerativo, opcional en la calculadora':'Se marca en la calculadora si te corresponde'):'';
   var bon=kpi('Bono mensual no remunerativo',bonoMensualDe(c.ag,c.cat)!=null?money(toC(bonoMensualDe(c.ag,c.cat))):'—',pb?'Próximo cobro: '+fechaLarga(pb.fecha):'Sin fechas pendientes');
   var amtP=function(p){return p.tipo==='bono_mensual'?bonoMensualDe(c.ag,c.cat):p.tipo==='bono_compensador'?c.ag.bonos.compensador:null;};
   var totDia=pp?pp.items.reduce(function(a,p){var v=amtP(p);return (a===null||v==null)?null:a+toC(v);},0):null;
   var nex=kpi('Próxima fecha de pago',pp?fechaLarga(pp.fecha):'Sin fechas pendientes',pp?esc(pp.items.map(function(p){return p.concepto||TIPOS[p.tipo];}).join(' · '))+' · '+enDias(diffDias(c.today,pp.fecha))+(totDia!=null?' · Cobrás '+money(totDia):''):'','next');
   var prox4=pagosOrd(c.ag).filter(function(p){return (p.fecha||p.mes+'-31')>=c.today;}).slice(0,4).map(function(p){return payRow(p,c.ag,pp,c.today);}).join('')||'<p class="note">No quedan pagos pendientes.</p>';
-  el.innerHTML='<div class="kpi-grid">'+lead+'<div class="kpi-stack">'+ult+prox+'</div>'+via+bon+nex+'</div>'+
+  el.innerHTML='<div class="kpi-grid">'+lead+'<div class="kpi-stack">'+ult+prox+'</div>'+via+tit+bon+nex+'</div>'+
    ipcCardHtml(c.ag)+'<div class="sec two"><div><h3>Próximos pagos</h3>'+prox4+'</div><div class="cta"><h3>Calculá tu sueldo</h3><p>Elegí el mes, cargá tu antigüedad y tus servicios y mirá cuánto cobrarías, con medio aguinaldo, viáticos y bonos.</p><button type="button" class="btn" data-go="calculadora">Ir a la calculadora</button></div></div>';
 }
 function renderEvolucion(){
@@ -603,11 +623,11 @@ function renderRetro(){
   var s=calc.retroServ.trim(), pv=parseAR(calc.retroViat), msg='';
   if(s===''||pv.empty){ out.innerHTML='<p class="hint">Completá ambos datos para ver la diferencia estimada.</p>'; return; }
   if(!/^\d+$/.test(s)||pv.error||pv.value<0){ out.innerHTML='<p class="err">Revisá los datos: ingresá servicios enteros y un importe válido.</p>'; return; }
-  var ac=toC(f0.viatico), co=Math.round(pv.value*100);
+  var ac=toC(viaticoTot(f0,calc.viaTipo)), co=Math.round(pv.value*100);
   if(ac==null){ out.innerHTML='<p class="hint">Falta cargar el viático del acuerdo.</p>'; return; }
   if(co>ac){ out.innerHTML='<p class="err">El viático que ingresaste supera el del acuerdo ('+money(ac)+'). Verificalo.</p>'; return; }
   var d=ac-co, t=d*parseInt(s,10);
-  out.innerHTML='<dl><div class="ln"><dt>Viático según el acuerdo</dt><dd>'+money(ac)+'</dd></div><div class="ln"><dt>Diferencia por día</dt><dd>'+money(d)+'</dd></div><div class="ln strong res"><dt>Diferencia estimada<small>Diferencia por día × servicios</small></dt><dd>'+money(t)+'</dd></div></dl>';
+  out.innerHTML='<dl><div class="ln"><dt>Viático según el acuerdo<small>'+(calc.viaTipo==='comp'?'Completo: almuerzo/cena + desayuno/merienda':'Unificado: almuerzo o cena')+'</small></dt><dd>'+money(ac)+'</dd></div><div class="ln"><dt>Diferencia por día</dt><dd>'+money(d)+'</dd></div><div class="ln strong res"><dt>Diferencia estimada<small>Diferencia por día × servicios</small></dt><dd>'+money(t)+'</dd></div></dl>';
 }
 function renderCalendario(){
   var c=ctx(), pp=proximoPago(c.ag,c.today), el=$('#calendario-body');
@@ -641,7 +661,7 @@ function fillFromAgreement(force){
   var m=curMes(); if(force){ed.basico=ed.viatico=false;}
   if(!m){ if(force){$('#in-basico').value='';$('#in-viatico').value='';} return; }
   if(!ed.basico) $('#in-basico').value=m.basico==null?'':plain(toC(m.basico));
-  if(!ed.viatico) $('#in-viatico').value=m.viatico==null?'':plain(toC(m.viatico));
+  if(!ed.viatico){ var vt=viaticoTot(m,calc.viaTipo); $('#in-viatico').value=vt==null?'':plain(toC(vt)); }
 }
 function syncEsc(src){
   if(src!=='calc') $('#in-esc').value=calc.escRaw;
@@ -653,7 +673,7 @@ function readMoney(sel,zero){var p=parseAR($(sel).value); if(p.empty) return {c:
 function calcState(ag,mes){
   var errs={}, miss=[];
   var b=readMoney('#in-basico',false); if(b.err) errs.basico=b.err; if(b.c==null) miss.push('Sueldo básico');
-  var cat=activeCat(ag), v=readMoney('#in-viatico',false), ss=$('#in-serv').value.trim(), noVia=!tieneViatico(cat)&&v.c==null&&!v.err;
+  var cat=activeCat(ag), noVia=!tieneViatico(cat), v=noVia?{c:null}:readMoney('#in-viatico',false), ss=noVia?'':$('#in-serv').value.trim();
   if(v.err) errs.viatico=v.err; if(v.c==null&&!noVia) miss.push('Viático diario');
   var yrs=$('#in-esc').value.trim(), escC=null;
   if(yrs===''){ miss.push('Años de antigüedad'); }
@@ -691,7 +711,7 @@ function buildMsg(r,mes,ag,cat){
 }
 var lastMsg='';
 function renderCalcResults(){
-  ensureExtras(); syncTitulo();
+  ensureExtras(); syncTitulo(); syncViaTipo();
   var c=ctx(), out=$('#calc-out'), mes=curMes();
   if(!mes){ out.innerHTML='<div class="empty">Elegí un mes con valores cargados para ver la liquidación.</div>'; return; }
   var r=calcState(c.ag,mes), L=r.L, I=r.inp;
@@ -709,12 +729,12 @@ function renderCalcResults(){
   h+='<section class="grp"><header><h4>Conceptos remunerativos</h4><span class="tag">Base del descuento de ley</span></header><dl>'+row('Sueldo básico','Valor del mes',na(L.basico))+row('Adicional por escalafón','Años × '+ESCALAFON_POR_ANIO+' % × '+(I.extraHoras>0?'(básico + horas extras)':'básico'),na(L.esc))+(I.feriados>0?row('Feriados trabajados',I.feriados+(I.feriados===1?' feriado':' feriados')+' × '+HORAS_FERIADO+' h × valor hora (recargo del 100 %)',na(L.feriados)):'')+(I.extraHoras>0?row('Horas extras al 50 %',fmtHM(I.extraHoras)+' h × valor hora × 1,5',na(L.extras)):'')+row('Sueldo bruto remunerativo','Básico + escalafón'+(I.feriados>0?' + feriados':'')+(I.extraHoras>0?' + horas extras':''),na(L.bruto),'strong')+(I.vacDias>0?row('Plus vacacional',I.vacDias+(I.vacDias===1?' día':' días')+' × (sueldo bruto ÷ '+DIVISOR_VACACIONES+')',na(L.plusVac))+row('Total remunerativo','Sueldo bruto + plus vacacional',na(L.remun),'strong'):'')+'</dl></section>';
   h+='<section class="grp desc"><header><h4>Descuentos</h4><span class="tag">Se restan del bruto</span></header><dl>'+row('Descuentos de ley ('+DESCUENTO_LEY+' %)',(I.vacDias>0?'Total remunerativo':'Bruto')+' × '+DESCUENTO_LEY+' %',neg(L.descLey),'neg')+row('Sueldo neto estimado',(I.vacDias>0?'Total remunerativo':'Bruto')+' × '+(100-DESCUENTO_LEY)+' %',na(L.neto),'strong res')+'</dl></section>';
   if(I.sac) h+='<section class="grp desc"><header><h4>Medio aguinaldo (SAC)</h4><span class="tag">Aparte del sueldo mensual</span></header><dl>'+row('Medio aguinaldo bruto','(Sueldo bruto remunerativo) ÷ 2'+((I.feriados>0||I.extraHoras>0)?', con feriados y horas extras':''),na(L.sacBruto))+row('Descuentos del SAC ('+DESCUENTO_LEY+' %)','SAC bruto × '+DESCUENTO_LEY+' %',neg(L.sacDesc),'neg')+row('Medio aguinaldo neto','SAC bruto × '+(100-DESCUENTO_LEY)+' %',na(L.sacNeto),'strong res')+'</dl></section>';
-  h+='<section class="grp nrem"><header><h4>Conceptos no remunerativos</h4><span class="tag">Sin descuento</span></header><dl>'+row('Total de viáticos',r.noVia?'Sin viático en esta categoría':I.servicios!=null&&I.viaticoC!=null?I.servicios+' × '+money(I.viaticoC):'Viático diario × servicios',na(L.viaticos));
+  h+='<section class="grp nrem"><header><h4>Conceptos no remunerativos</h4><span class="tag">Sin descuento</span></header><dl>'+(r.noVia?'':row('Total de viáticos',I.servicios!=null&&I.viaticoC!=null?I.servicios+' × '+money(I.viaticoC):'Viático diario × servicios',na(L.viaticos)));
   if(I.titulo) h+=row('Título secundario','Monto de la escala de '+mesLabel(mes.clave)+', sin descuento',na(L.tituloM));
   if(I.bonoMensual) h+=row('Bono mensual no remunerativo','Corresponde a '+mesLabel(mes.clave),na(L.bonoM));
   if(I.bonoComp) h+=row('Bono compensador de aguinaldo','Solo en este pago',na(L.bonoC));
   h+='</dl></section>';
-  var fm=['Sueldo neto']; if(I.sac) fm.push('SAC neto'); fm.push('viáticos'); if(I.titulo) fm.push('título secundario'); if(I.bonoMensual) fm.push('bono mensual'); if(I.bonoComp) fm.push('bono compensador');
+  var fm=['Sueldo neto']; if(I.sac) fm.push('SAC neto'); if(!r.noVia) fm.push('viáticos'); if(I.titulo) fm.push('título secundario'); if(I.bonoMensual) fm.push('bono mensual'); if(I.bonoComp) fm.push('bono compensador');
   h+='<section class="total"><p class="t-l">Total estimado a cobrar</p><p class="t-v">'+(L.total!=null?money(L.total):'—')+'</p><p class="t-f">'+fm.join(' + ')+'</p>'+(L.total==null?'<p class="t-m">Completá los datos para ver el total.</p>':'')+'</section>';
   if(r.ok){ lastMsg=buildMsg(r,mes,c.ag,c.cat); h+='<div class="actions"><a class="btn" id="wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text='+encodeURIComponent(lastMsg)+'">Compartir por WhatsApp</a><button type="button" class="btn ghost" id="copy">Copiar resumen</button></div><p class="hint" id="copy-msg" role="status"></p>'; }
   else { lastMsg=''; h+='<div class="actions"><span class="btn" aria-disabled="true">Compartir por WhatsApp</span></div>'; }
@@ -871,6 +891,11 @@ function fmtHM(n){var t=Math.round(n*60); return Math.floor(t/60)+':'+String(t%6
 function parseHoras(raw){ var m=/^(\d+):(\d{1,2})$/.exec(String(raw).replace(/\s/g,'')); if(m){ if(+m[2]>=60) return {error:'minutos'}; return {value:+m[1]+(+m[2])/60}; } return parseAR(raw); }
 var xKey='';
 function xGet(k){var m=calc.mes; return (m&&calc.xs[k][m])?calc.xs[k][m]:'';}
+function syncViaTipo(){
+  var c=ctx(), has=tieneViatico(c.cat); $('#f-viatipo').hidden=!has; $('#f-serv').hidden=!has; $('#f-viat').hidden=!has;
+  $('#vt-unif').checked=calc.viaTipo!=='comp'; $('#vt-comp').checked=calc.viaTipo==='comp';
+}
+document.addEventListener('change',function(e){ if(!e.target||e.target.name!=='viatipo') return; calc.viaTipo=e.target.value==='comp'?'comp':'unif'; ed.viatico=false; saveCalc(); fillFromAgreement(); renderCalcResults(); renderBonos(); });
 function syncTitulo(){
   var c=ctx(), m=curMes(), has=tieneTitulo(c.cat);
   $('#f-titulo').hidden=!has; $('#in-titulo').checked=!!(has&&calc.titulo);
