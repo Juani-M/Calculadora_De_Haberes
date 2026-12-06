@@ -23,9 +23,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 :root{
-  /* Concepto: fondo blanco, superficies gris cálido, rojo institucional solo para lo importante, cifras tabulares */
-  --bg:#FFFFFF; --surface:#F4F3F3; --surface-2:#EAE8E8; --line:#DAD6D6;
-  --ink:#1C1A1A; --ink-2:#5A5555; --red:#C8102E; --red-deep:#9E0C24; --red-tint:#FBE8EB;
+  /* Concepto: fondo crema, tarjetas blancas, color con significado (azul remunerativo, rojo descuentos, dorado aguinaldo, verde no remunerativo), rojo institucional solo para lo importante, cifras tabulares */
+  --bg:#FBF8F4; --surface:#F3EDE5; --surface-2:#E9E1D6; --line:#E2D9CC;
+  --ink:#1F1B1B; --ink-2:#5B534D; --red:#C8102E; --red-deep:#9E0C24; --red-tint:#FBE6E9;
   --warn-bg:#FFF3D6; --warn-ink:#6B4700;
   --f-display:'Archivo','Arial Narrow','Helvetica Neue',Arial,sans-serif;
   --f-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
@@ -51,6 +51,7 @@ h1,h2,h3,h4,p{margin:0}
 .tabs{display:grid;grid-template-columns:repeat(2,1fr);margin:12px 0 16px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
 .tabs button{min-width:0;min-height:44px;padding:6px 8px;background:#fff;border:0;font:600 14px/1.25 var(--f-body);color:var(--ink-2);cursor:pointer}
 .tabs button+button{border-left:1px solid var(--line)}
+#extras .tabs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
 .tabs button:focus-visible{outline:2px solid var(--red);outline-offset:-3px}
 .cnt{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--surface-2);color:var(--ink);font-size:12px;margin-left:4px;text-align:center}
@@ -237,6 +238,24 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
   .kpi.lead{grid-column:auto}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+/* Color con significado */
+.panel,.cta{background:#fff;border:1px solid var(--line);box-shadow:0 1px 3px rgba(60,40,20,.07)}
+.grp{background:#fff;border:1px solid var(--line);border-left:5px solid #0A4D8C;box-shadow:0 1px 3px rgba(60,40,20,.07)}
+.grp h4{color:#0A4D8C}
+.grp.desc{background:#FFF6F7;border-left-color:var(--red)}
+.grp.desc h4{color:var(--red-deep)}
+.grp.desc ~ .grp.desc{background:#FFF8E3;border-left-color:#D99A00}
+.grp.desc ~ .grp.desc h4{color:#8A5A00}
+.grp.nrem{background:#F1F9F4;border:1px solid #BFE0CC;border-left:5px solid #1E7B4F}
+.grp.nrem h4{color:#1E7B4F}
+.grp.nrem dd{color:#14633D}
+.ln.res{background:rgba(255,255,255,.8)}
+.kpi{background:#fff;border:1px solid var(--line);border-top:4px solid #0A4D8C;box-shadow:0 1px 3px rgba(60,40,20,.07)}
+.kpi.lead{border-top-color:var(--red)}
+.kpi.next{background:var(--red-tint);border-top-color:var(--red)}
+.jornada{background:#FFF3D6;border:1px solid #F0D79A;border-left:5px solid #D99A00}
+.tabs button[aria-selected="true"]{background:var(--red)}
+.total{box-shadow:0 6px 18px rgba(200,16,46,.28)}
 </style>
 <header class="top">
   <div class="wrap">
