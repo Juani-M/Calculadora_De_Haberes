@@ -607,10 +607,10 @@ function renderEvolucion(){
   var c=ctx(), el=$('#evolucion-body'); $('#e-cat').textContent=c.cat?c.cat.nombre:'';
   if(!c.cat||!c.meses.length){el.innerHTML=emptyMsg();return;}
   var m=c.meses, f=m[0], l=m[m.length-1], vi=vigenteIdx(m,c.today), base=(c.cat.base&&c.cat.base.basico)?c.cat.base:null, ref=base||f, hasV=tieneViatico(c.cat), h='', tiles='';
-  if(m.length>1&&f.basico&&l.basico) tiles+=kpi('Variación acumulada del básico',pct((l.basico/f.basico-1)*100,2),mesLabel(f.clave)+' → '+mesLabel(l.clave)+' · +'+money(toC(l.basico)-toC(f.basico)),'lead');
-  if(hasV&&m.length>1&&f.viatico&&l.viatico) tiles+=kpi('Variación acumulada del viático',pct((l.viatico/f.viatico-1)*100,2),'+'+money(toC(l.viatico)-toC(f.viatico))+' por día');
-  if(base&&l.basico) tiles+=kpi('Desde el último cobrado',pct((l.basico/base.basico-1)*100,2),mesLabel(base.clave)+' → '+mesLabel(l.clave)+' · +'+money(toC(l.basico)-toC(base.basico))+' en el básico');
-  if(tiles) h+='<div class="sum">'+tiles+'</div>';
+  if(m.length>1&&f.basico&&l.basico) tiles+=kpi('Variación del básico en el acuerdo',pct((l.basico/f.basico-1)*100,2),mesLabel(f.clave)+' → '+mesLabel(l.clave)+' · +'+money(toC(l.basico)-toC(f.basico))+(base?' · sin el aumento de '+mesLabel(f.clave):''),'lead');
+  if(hasV&&m.length>1&&f.viatico&&l.viatico) tiles+=kpi('Variación del viático en el acuerdo',pct((l.viatico/f.viatico-1)*100,2),'+'+money(toC(l.viatico)-toC(f.viatico))+' por día'+(base?' · sin el aumento de '+mesLabel(f.clave):''));
+  if(base&&l.basico) tiles+=kpi('Desde el último cobrado',pct((l.basico/base.basico-1)*100,2),mesLabel(base.clave)+' → '+mesLabel(l.clave)+' · +'+money(toC(l.basico)-toC(base.basico))+' en el básico · con todos los aumentos');
+  if(tiles) h+='<div class="sum">'+tiles+'</div>'+(base&&m.length>1&&f.basico&&l.basico?'<p class="note" style="margin:10px 0 0">¿Por qué dan distinto? La primera tarjeta parte de '+mesLabel(f.clave)+', que ya trae el primer aumento. «Desde el último cobrado» parte de '+mesLabel(base.clave)+' y suma todos los aumentos. La diferencia entre las dos es el aumento de '+mesLabel(f.clave)+'.</p>':'');
   h+='<h3 style="margin-bottom:12px">Tabla comparativa</h3><div class="scroll"><table><thead><tr><th>Mes</th><th>Aumento</th><th>Sueldo básico</th><th>Viático diario</th><th>Acumulado desde '+esc(MABR[+ref.clave.slice(5)-1])+'</th></tr></thead><tbody>';
   if(base) h+='<tr><td>'+mesLabel(base.clave)+' <span class="pill">Último cobrado</span></td><td>—</td><td>'+money(toC(base.basico))+'</td><td>'+money(toC(base.viatico))+'</td><td>—</td></tr>';
   m.forEach(function(x,i){ var ac=(x.basico&&ref.basico)?(x.basico/ref.basico-1)*100:null;
