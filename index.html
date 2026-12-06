@@ -256,6 +256,13 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
 .jornada{background:#FFF3D6;border:1px solid #F0D79A;border-left:5px solid #D99A00}
 .tabs button[aria-selected="true"]{background:var(--red)}
 .total{box-shadow:0 6px 18px rgba(200,16,46,.28)}
+.evl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.evl li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:baseline}
+.evl li.cur{background:var(--red-tint);border-color:var(--red)}
+.evl-m{font-weight:700}
+.evl-b{font:800 18px var(--f-display);text-align:right;font-variant-numeric:tabular-nums}
+.evl-s,.evl-v{font-size:13.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.evl-v{text-align:right}
 </style>
 <header class="top">
   <div class="wrap">
@@ -290,7 +297,7 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
   <section class="view" id="v-evolucion" hidden>
     <p class="eyebrow" id="e-cat"></p>
     <h2>Evolución salarial</h2>
-    <p class="lede">Los aumentos son acumulativos y se aplican sobre el sueldo básico y los viáticos diarios.</p>
+    <p class="lede" id="e-lede">Los aumentos son acumulativos y se aplican sobre el sueldo básico y los viáticos diarios.</p>
     <div id="evolucion-body"></div>
   </section>
 
@@ -625,19 +632,19 @@ function renderResumen(){
 function renderEvolucion(){
   var c=ctx(), el=$('#evolucion-body'); $('#e-cat').textContent=c.cat?c.cat.nombre:'';
   if(!c.cat||!c.meses.length){el.innerHTML=emptyMsg();return;}
-  var m=c.meses, f=m[0], l=m[m.length-1], vi=vigenteIdx(m,c.today), base=(c.cat.base&&c.cat.base.basico)?c.cat.base:null, ref=base||f, hasV=tieneViatico(c.cat), h='', tiles='';
-  if(m.length>1&&f.basico&&l.basico) tiles+=kpi('Variación del básico en el acuerdo',pct((l.basico/f.basico-1)*100,2),mesLabel(f.clave)+' → '+mesLabel(l.clave)+' · +'+money(toC(l.basico)-toC(f.basico))+(base?' · sin el aumento de '+mesLabel(f.clave):''),'lead');
-  if(hasV&&m.length>1&&f.viatico&&l.viatico) tiles+=kpi('Variación del viático en el acuerdo',pct((l.viatico/f.viatico-1)*100,2),'+'+money(toC(l.viatico)-toC(f.viatico))+' por día'+(base?' · sin el aumento de '+mesLabel(f.clave):''));
-  if(base&&l.basico) tiles+=kpi('Desde el último cobrado',pct((l.basico/base.basico-1)*100,2),mesLabel(base.clave)+' → '+mesLabel(l.clave)+' · +'+money(toC(l.basico)-toC(base.basico))+' en el básico · con todos los aumentos');
-  if(tiles) h+='<div class="sum">'+tiles+'</div>'+(base&&m.length>1&&f.basico&&l.basico?'<p class="note" style="margin:10px 0 0">¿Por qué dan distinto? La primera tarjeta parte de '+mesLabel(f.clave)+', que ya trae el primer aumento. «Desde el último cobrado» parte de '+mesLabel(base.clave)+' y suma todos los aumentos. La diferencia entre las dos es el aumento de '+mesLabel(f.clave)+'.</p>':'');
-  h+='<h3 style="margin-bottom:12px">Tabla comparativa</h3><div class="scroll"><table><thead><tr><th>Mes</th><th>Aumento</th><th>Sueldo básico</th><th>Viático diario</th><th>Acumulado desde '+esc(MABR[+ref.clave.slice(5)-1])+'</th></tr></thead><tbody>';
-  if(base) h+='<tr><td>'+mesLabel(base.clave)+' <span class="pill">Último cobrado</span></td><td>—</td><td>'+money(toC(base.basico))+'</td><td>'+money(toC(base.viatico))+'</td><td>—</td></tr>';
-  m.forEach(function(x,i){ var ac=(x.basico&&ref.basico)?(x.basico/ref.basico-1)*100:null;
-    h+='<tr class="'+(i===vi?'cur':'')+'"><td>'+mesLabel(x.clave)+(i===vi?' <span class="pill red">Vigente</span>':'')+'</td><td>'+pct(x.aumento)+'</td><td>'+money(toC(x.basico))+'</td><td>'+money(toC(x.viatico))+'</td><td>'+((i===0&&!base)?'—':pct(ac,2))+'</td></tr>'; });
-  h+='</tbody></table></div><h3 class="sec" style="margin-bottom:16px">Evolución cronológica</h3><ol class="tl">';
-  if(base) h+='<li><h4>'+mesLabel(base.clave)+' <span class="pill">Último cobrado</span></h4><div class="m"><span>Básico <b class="num">'+money(toC(base.basico))+'</b></span><span>Viático <b class="num">'+money(toC(base.viatico))+'</b></span><span>Escala anterior, punto de partida del acuerdo</span></div></li>';
-  m.forEach(function(x,i){ var p=i===0?base:m[i-1], db=(p&&p.basico!=null&&x.basico!=null)?'+'+money(toC(x.basico)-toC(p.basico)):null, dv=(p&&p.viatico!=null&&x.viatico!=null)?'+'+money(toC(x.viatico)-toC(p.viatico)):null;
-    h+='<li class="'+(i===vi?'cur':'')+'"><h4>'+mesLabel(x.clave)+' <span class="pill'+(i===vi?' red':'')+'">'+(x.aumento!=null?'+'+pct(x.aumento):'sin dato')+'</span>'+(i===vi?' <span class="pill red">Vigente</span>':'')+'</h4><div class="m"><span>Básico <b class="num">'+money(toC(x.basico))+'</b></span><span>Viático <b class="num">'+money(toC(x.viatico))+'</b></span><span>'+(db?db+' en el básico'+(dv?' · '+dv+' por día en el viático':''):'Primer valor del acuerdo')+'</span></div></li>'; });
+  var m=c.meses, l=m[m.length-1], vi=vigenteIdx(m,c.today), base=(c.cat.base&&c.cat.base.basico)?c.cat.base:null, ref=base||m[0], hasV=tieneViatico(c.cat), h='', tiles='';
+  /* Punto de partida: lo último que cobró el empleado (la escala anterior). Sin ese dato, el primer mes del acuerdo. */
+  $('#e-lede').textContent=base?'Así sube tu sueldo mes a mes, tomando como punto de partida lo que cobraste en '+mesLabel(base.clave)+'.':'Así sube tu sueldo mes a mes a partir de '+mesLabel(ref.clave)+'.';
+  var rb=toC(ref.basico), lb=toC(l.basico);
+  if(m.length>(base?0:1)&&rb&&lb) tiles+=kpi('Tu sueldo básico sube',pct((lb/rb-1)*100,2),'De '+money(rb)+' en '+mesLabel(ref.clave)+' a '+money(lb)+' en '+mesLabel(l.clave)+' · +'+money(lb-rb),'lead');
+  var rv=toC(ref.viatico), lv=toC(l.viatico);
+  if(hasV&&rv&&lv&&m.length>(base?0:1)) tiles+=kpi('Tu viático diario sube',pct((lv/rv-1)*100,2),'De '+money(rv)+' a '+money(lv)+' · +'+money(lv-rv)+' por día');
+  if(tiles) h+='<div class="sum">'+tiles+'</div>';
+  h+='<h3 style="margin-bottom:12px">Mes por mes</h3><ol class="evl">';
+  var row=function(nombre,pill,cur,xb,xv,sub){ return '<li class="'+(cur?'cur':'')+'"><span class="evl-m">'+nombre+pill+'</span><span class="evl-b">'+money(xb)+'</span><span class="evl-s">'+sub+'</span><span class="evl-v">'+(hasV&&xv!=null?'Viático '+money(xv):'')+'</span></li>'; };
+  if(base) h+=row(mesLabel(base.clave),' <span class="pill">Último cobrado</span>',false,toC(base.basico),toC(base.viatico),'Punto de partida');
+  m.forEach(function(x,i){ var xb=toC(x.basico), ok=(xb&&rb&&!(i===0&&!base));
+    h+=row(mesLabel(x.clave),i===vi?' <span class="pill red">Vigente</span>':'',i===vi,xb,toC(x.viatico),ok?'Subió +'+money(xb-rb)+' ('+pct((xb/rb-1)*100,2)+')':''); });
   el.innerHTML=h+'</ol>';
 }
 function renderBonos(){
