@@ -150,6 +150,7 @@ dd{margin:0;text-align:right;font-weight:600;white-space:nowrap}
 .t-l{font:700 13px var(--f-body);letter-spacing:.08em;text-transform:uppercase}
 .t-v{font:800 clamp(34px,6vw,48px)/1.1 var(--f-display);margin-top:6px;letter-spacing:-.02em}
 .t-f,.t-m{font-size:13px;opacity:.92;margin-top:6px}
+.t-usd{font-size:18px;font-weight:700;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.3)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .ipc-box{background:var(--surface-2);border-radius:8px;padding:16px;display:grid;gap:10px;justify-items:start}
 .ipc-box p{margin:0;max-width:70ch}
@@ -308,6 +309,10 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
         <div class="field" id="f-titulo" hidden>
           <label class="chk" for="in-titulo"><input type="checkbox" id="in-titulo"> Cobro título secundario</label>
           <p class="hint" id="h-titulo"></p>
+        </div>
+        <div class="field" id="f-usd">
+          <label for="in-usd">Cotización del dólar (opcional)</label><input id="in-usd" inputmode="decimal" placeholder="Automática" aria-describedby="h-usd e-usd">
+          <p class="hint" id="h-usd"></p><p class="err" id="e-usd" role="alert"></p>
         </div>
       </form>
       <section class="panel extras" id="extras" aria-labelledby="ex-title">
@@ -727,6 +732,32 @@ function buildMsg(r,mes,ag,cat){
   return t.join('\n');
 }
 var lastMsg='';
+/* Equivalente en dólares (dato de color): dólar oficial Banco Nación vendedor, consultado al abrir; se puede cargar a mano */
+var LS_USD='crocantia.usd.v1';
+var usd=(function(){ var o=safeGet(LS_USD)||{}; return {venta:(typeof o.venta==='number'&&o.venta>0)?o.venta:null, fecha:(typeof o.fecha==='string')?o.fecha:null, manual:String(o.manual||'')}; })();
+function saveUsd(){safeSet(LS_USD,usd);}
+function usdRate(){ var p=parseAR(usd.manual); if(!p.empty&&!p.error&&p.value>0) return {v:p.value,src:'manual'}; if(usd.venta) return {v:usd.venta,src:'auto'}; return null; }
+function fmtFechaISO(f){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(f||''); return m?m[3]+'/'+m[2]+'/'+m[1]:''; }
+function syncUsd(){
+  var p=parseAR(usd.manual), bad=!p.empty&&(p.error||!(p.value>0)), h=$('#h-usd');
+  $('#e-usd').textContent=bad?'Ingresá la cotización como número (por ejemplo 1.645).':'';
+  if(bad) $('#in-usd').setAttribute('aria-invalid','true'); else $('#in-usd').removeAttribute('aria-invalid');
+  h.textContent=usd.venta?('Si lo dejás vacío se usa el dólar oficial del Banco Nación (vendedor): '+money(Math.round(usd.venta*100))+(usd.fecha?' al '+fmtFechaISO(usd.fecha):'')+'.'):'No se pudo obtener la cotización automática. Cargala a mano para ver el equivalente en dólares.';
+}
+function loadUsd(){
+  if(typeof fetch!=='function') return;
+  var ctl=(typeof AbortController==='function')?new AbortController():null, t=setTimeout(function(){ if(ctl) ctl.abort(); },6000);
+  fetch('https://dolarapi.com/v1/dolares/oficial',ctl?{signal:ctl.signal}:{}).then(function(r){return r.ok?r.json():Promise.reject();}).then(function(j){
+    clearTimeout(t);
+    if(j&&typeof j.venta==='number'&&j.venta>0){ usd.venta=j.venta; usd.fecha=String(j.fechaActualizacion||'').slice(0,10); saveUsd(); syncUsd(); renderCalcResults(); }
+  }).catch(function(){ clearTimeout(t); });
+}
+$('#in-usd').value=usd.manual;
+$('#in-usd').addEventListener('input',function(e){ usd.manual=e.target.value; saveUsd(); syncUsd(); renderCalcResults(); });
+function usdBlock(totalC){
+  var r=usdRate(); if(totalC==null||!r) return '';
+  return '<p class="t-usd">≈ US$ '+plain(Math.round(totalC/r.v))+'</p><p class="t-f">Dólar oficial '+(r.src==='manual'?'cargado por vos':'Banco Nación (vendedor)')+' a '+money(Math.round(r.v*100))+(r.src==='auto'&&usd.fecha?' · '+fmtFechaISO(usd.fecha):'')+'. Es una referencia con la cotización de hoy, no la del día de cobro.</p>';
+}
 function renderCalcResults(){
   ensureExtras(); syncTitulo(); syncViaTipo();
   var c=ctx(), out=$('#calc-out'), mes=curMes();
@@ -759,7 +790,7 @@ function renderCalcResults(){
     jh='<section class="jornada"><p class="j-l">Valor de una jornada laboral</p><p class="j-v">'+money(Math.round(L.neto/DIAS_TRABAJADOS_MES))+'</p><p class="j-s">Sueldo neto ÷ '+DIAS_TRABAJADOS_MES+' días trabajados por mes</p></section>';
   }
   var fm=['Sueldo neto']; if(I.sac) fm.push('SAC neto'); if(!r.noVia) fm.push('viáticos'); if(I.titulo) fm.push('título secundario'); if(I.bonoMensual) fm.push('bono mensual'); if(I.bonoComp) fm.push('bono compensador');
-  h+='<section class="total"><p class="t-l">Total estimado a cobrar</p><p class="t-v">'+(L.total!=null?money(L.total):'—')+'</p><p class="t-f">'+fm.join(' + ')+'</p>'+(L.total==null?'<p class="t-m">Completá los datos para ver el total.</p>':'')+'</section>'+jh;
+  h+='<section class="total"><p class="t-l">Total estimado a cobrar</p><p class="t-v">'+(L.total!=null?money(L.total):'—')+'</p><p class="t-f">'+fm.join(' + ')+'</p>'+(L.total==null?'<p class="t-m">Completá los datos para ver el total.</p>':'')+usdBlock(L.total)+'</section>'+jh;
   if(r.ok){ lastMsg=buildMsg(r,mes,c.ag,c.cat); h+='<div class="actions"><a class="btn" id="wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text='+encodeURIComponent(lastMsg)+'">Compartir por WhatsApp</a><button type="button" class="btn ghost" id="copy">Copiar resumen</button></div><p class="hint" id="copy-msg" role="status"></p>'; }
   else { lastMsg=''; h+='<div class="actions"><span class="btn" aria-disabled="true">Compartir por WhatsApp</span></div>'; }
   if(I.sac) h+='<p class="note">El medio aguinaldo toma la remuneración de diciembre, que en la gran mayoría de los casos es la más alta del semestre.</p>';
@@ -1047,6 +1078,7 @@ document.addEventListener('input',function(e){ var k=e.target&&e.target.dataset&
 /* ===== 9. INICIO ===== */
 renderChrome(); refreshCalcSelects(); syncEsc(); fillFromAgreement(true); renderAll(); buildAdmin(); route();
 if(!location.hash) show('resumen');
+syncUsd(); loadUsd();
 window.__crocantia={liquidar:liquidar,parseAR:parseAR,money:money};
 })();
 </script>
