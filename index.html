@@ -560,10 +560,14 @@ function loadCfg(){
       a.categorias.forEach(function(sc){ var oc=o.categorias.filter(function(x){return x.id===sc.id;})[0]; if(!oc) return;
         sc.meses.forEach(function(m){ var om=oc.meses.filter(function(x){return x.clave===m.clave;})[0]; if(om&&om.basico!=null) m.basico=om.basico; if(om&&om.viatico!=null) m.viatico=om.viatico; if(om&&om.titulo!=null) m.titulo=om.titulo; if(om&&om.viaticoDM!=null) m.viaticoDM=om.viaticoDM; }); }); });
     safeSet(LS_CFG,c); safeSet(LS_DATAV,DATA_VER); }
-  /* Una sola vez: incorporar el pago legal del medio aguinaldo (18/12) a los datos guardados */
-  if(safeGet('crocantia.sacpago.v1')!=='1'){ c.agreements.forEach(function(a){ var o=ORIGINAL.filter(function(x){return x.id===a.id;})[0]; if(!o) return;
-      o.pagos.filter(function(p){return p.tipo==='sac';}).forEach(function(op){ if(!a.pagos.some(function(p){return p.tipo==='sac'&&p.fecha===op.fecha;})) a.pagos.push(clone(op)); }); });
-    safeSet(LS_CFG,c); safeSet('crocantia.sacpago.v1','1'); }
+  /* Una sola vez: incorporar el pago legal del medio aguinaldo (18/12) en el mismo lugar que en los datos originales,
+     para que no se detecte como "valores modificados" (la comparación respeta el orden de los pagos) */
+  if(safeGet('crocantia.sacpago.v2')!=='1'){ c.agreements.forEach(function(a){ var o=ORIGINAL.filter(function(x){return x.id===a.id;})[0]; if(!o) return;
+      o.pagos.forEach(function(op,ix){ if(op.tipo!=='sac') return;
+        var cur=a.pagos.filter(function(p){return p.id===op.id;})[0];
+        if(cur){ a.pagos.splice(a.pagos.indexOf(cur),1); a.pagos.splice(Math.min(ix,a.pagos.length),0,cur); }
+        else if(!a.pagos.some(function(p){return p.tipo==='sac'&&p.fecha===op.fecha;})) a.pagos.splice(Math.min(ix,a.pagos.length),0,clone(op)); }); });
+    safeSet(LS_CFG,c); safeSet('crocantia.sacpago.v2','1'); }
   if(!c.agreements.some(function(a){return a.id===c.activeId;})) c.activeId=c.agreements[0].id;
   var ag=c.agreements.filter(function(a){return a.id===c.activeId;})[0];
   if(!ag.categorias.some(function(x){return x.id===c.catId;})){ var dflt=ag.categorias.filter(function(x){return x.id==='conductor-guarda-unico';})[0]||ag.categorias[0]; c.catId=dflt?dflt.id:null; }
