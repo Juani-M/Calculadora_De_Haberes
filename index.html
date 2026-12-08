@@ -461,12 +461,13 @@ var ORIGINAL = deepFreeze([{
     {id:'p1',tipo:'retro_viaticos',concepto:'Diferencia retroactiva de viáticos de noviembre',fecha:'2026-12-15',mes:null},
     {id:'p2',tipo:'bono_mensual',concepto:'Bono mensual no remunerativo',fecha:'2026-12-22',mes:null},
     {id:'p3',tipo:'bono_compensador',concepto:'Bono compensador de aguinaldo',fecha:'2026-12-22',mes:null},
+    {id:'p8',tipo:'sac',concepto:'Medio aguinaldo (SAC), segunda cuota',fecha:'2026-12-18',mes:null},
     {id:'p4',tipo:'bono_mensual',concepto:'Bono mensual no remunerativo',fecha:'2027-01-22',mes:null},
     {id:'p5',tipo:'bono_mensual',concepto:'Bono mensual no remunerativo',fecha:'2027-02-18',mes:null},
     {id:'p6',tipo:'bono_mensual',concepto:'Bono mensual no remunerativo',fecha:'2027-03-18',mes:null},
     {id:'p7',tipo:'revision',concepto:'Revisión salarial prevista',fecha:null,mes:'2027-04'}]
 }]);
-var TIPOS={retro_viaticos:'Retroactivo de viáticos',bono_mensual:'Bono mensual no remunerativo',bono_compensador:'Bono compensador de aguinaldo',revision:'Revisión salarial'};
+var TIPOS={retro_viaticos:'Retroactivo de viáticos',bono_mensual:'Bono mensual no remunerativo',bono_compensador:'Bono compensador de aguinaldo',sac:'Medio aguinaldo (SAC)',revision:'Revisión salarial'};
 
 /* ===== 2. UTILIDADES ===== */
 var $=function(s,r){return (r||document).querySelector(s);}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
@@ -559,6 +560,10 @@ function loadCfg(){
       a.categorias.forEach(function(sc){ var oc=o.categorias.filter(function(x){return x.id===sc.id;})[0]; if(!oc) return;
         sc.meses.forEach(function(m){ var om=oc.meses.filter(function(x){return x.clave===m.clave;})[0]; if(om&&om.basico!=null) m.basico=om.basico; if(om&&om.viatico!=null) m.viatico=om.viatico; if(om&&om.titulo!=null) m.titulo=om.titulo; if(om&&om.viaticoDM!=null) m.viaticoDM=om.viaticoDM; }); }); });
     safeSet(LS_CFG,c); safeSet(LS_DATAV,DATA_VER); }
+  /* Una sola vez: incorporar el pago legal del medio aguinaldo (18/12) a los datos guardados */
+  if(safeGet('crocantia.sacpago.v1')!=='1'){ c.agreements.forEach(function(a){ var o=ORIGINAL.filter(function(x){return x.id===a.id;})[0]; if(!o) return;
+      o.pagos.filter(function(p){return p.tipo==='sac';}).forEach(function(op){ if(!a.pagos.some(function(p){return p.tipo==='sac'&&p.fecha===op.fecha;})) a.pagos.push(clone(op)); }); });
+    safeSet(LS_CFG,c); safeSet('crocantia.sacpago.v1','1'); }
   if(!c.agreements.some(function(a){return a.id===c.activeId;})) c.activeId=c.agreements[0].id;
   var ag=c.agreements.filter(function(a){return a.id===c.activeId;})[0];
   if(!ag.categorias.some(function(x){return x.id===c.catId;})){ var dflt=ag.categorias.filter(function(x){return x.id==='conductor-guarda-unico';})[0]||ag.categorias[0]; c.catId=dflt?dflt.id:null; }
@@ -589,7 +594,10 @@ function pagosOrd(ag){return ag.pagos.map(function(p){return {id:p.id,tipo:p.tip
 function proximoPago(ag,today){var l=pagosOrd(ag).filter(function(p){return p.fecha&&p.tipo!=='revision'&&p.fecha>=today;}); if(!l.length) return null; var f=l[0].fecha; return {fecha:f,items:l.filter(function(p){return p.fecha===f;})};}
 function proximoDe(ag,tipo,today){var l=pagosOrd(ag).filter(function(p){return p.tipo===tipo&&p.fecha&&p.fecha>=today;}); return l[0]||null;}
 function tiene(ag,tipo,clave){return ag.pagos.some(function(p){return p.tipo===tipo&&p.fecha&&p.fecha.slice(0,7)===clave;});}
+var FERIADOS_AR=['2026-12-25','2027-01-01'];
+function sumarHabiles(f,n){ var p=parseISO(f); if(!p) return null; var t=p.t,k=0; while(k<n){ t+=86400000; var d=new Date(t),w=d.getUTCDay(),iso=d.toISOString().slice(0,10); if(w!==0&&w!==6&&FERIADOS_AR.indexOf(iso)<0) k++; } return new Date(t).toISOString().slice(0,10); }
 function payAmount(p,ag){
+  if(p.tipo==='sac'){ var lim=sumarHabiles(p.fecha,4); return 'Es la fecha legal (art. 122 de la Ley de Contrato de Trabajo). Según una interpretación del art. 128, el empleador tendría hasta 4 días hábiles más'+(lim?': hasta el '+diaSem(lim)+' '+fechaLarga(lim):'')+'. Calculá tu monto en la calculadora, mes de diciembre.'; }
   if(p.tipo==='bono_mensual'){ var bm=bonoMensualDe(ag,activeCat(ag)); return bm!=null?money(toC(bm)):'Importe sin cargar'; }
   if(p.tipo==='bono_compensador') return ag.bonos.compensador!=null?money(toC(ag.bonos.compensador)):'Importe sin cargar';
   if(p.tipo==='retro_viaticos') return 'Importe a calcular (ver Bonos y pagos)';
