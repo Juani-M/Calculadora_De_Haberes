@@ -262,7 +262,9 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
 .evl-m{font-weight:700}
 .evl-b{font:800 18px var(--f-display);text-align:right;font-variant-numeric:tabular-nums}
 .evl-s,.evl-v{font-size:13.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.evl-v{text-align:right}
+.evl-s{grid-column:1/-1}
+.evl-v{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 18px}
+.evl-v b{color:var(--ink);font-weight:700}
 </style>
 <header class="top">
   <div class="wrap">
@@ -438,15 +440,15 @@ var AUMENTOS=[2.2,2.2,2.0,2.0,2.0], CLAVES=['2026-11','2026-12','2027-01','2027-
 /* Valores de la escala salarial confirmada (en pesos enteros). Cada aumento se calcula sobre (básico + bono mensual) y el bono se descuenta: nuevo básico = (básico + bono) × (1 + %) − bono. */
 var DATA_VER=4;
 var TITULOS=[66000,67451,68801,70177,71580]; // título secundario (Administración), no remunerativo
-function mkCat(id,nombre,grupo,octBasico,bono,octViatico,basicos,viaticos,titulos,viaticosDM){
-  return {id:id,nombre:nombre,grupo:grupo,bonoMensual:bono,base:{clave:'2026-10',basico:octBasico,viatico:octViatico},
+function mkCat(id,nombre,grupo,octBasico,bono,octViatico,basicos,viaticos,titulos,viaticosDM,octViaticoDM){
+  return {id:id,nombre:nombre,grupo:grupo,bonoMensual:bono,base:{clave:'2026-10',basico:octBasico,viatico:octViatico,viaticoDM:octViaticoDM==null?null:octViaticoDM},
     meses:CLAVES.map(function(k,i){return {clave:k,aumento:AUMENTOS[i],basico:basicos[i],viatico:viaticos?viaticos[i]:null,titulo:titulos?titulos[i]:null,viaticoDM:viaticosDM?viaticosDM[i]:null,sac:i===1};})};
 }
 var ORIGINAL = deepFreeze([{
   id:'2026-2027', nombre:'Acuerdo Salarial 2026-2027', original:true,
   categorias:[
     mkCat('inspector','Inspector','Tráfico',1610410,192250,null,[1650069,1690600,1728257,1766667,1805845],null),
-    mkCat('conductor-guarda-unico','Conductor Guarda Único Media Distancia','Tráfico',1946139,null,17079,[1993756,2042419,2087633,2133750,2180790],[17455,17839,18196,18560,18931],null,[4742,4847,4944,5043,5143]),
+    mkCat('conductor-guarda-unico','Conductor Guarda Único Media Distancia','Tráfico',1946139,null,17079,[1993756,2042419,2087633,2133750,2180790],[17455,17839,18196,18560,18931],null,[4742,4847,4944,5043,5143],4640),
     mkCat('auxiliar-primero','Auxiliar Primero','Administración',1700621,203019,null,[1742501,1785302,1825069,1865631,1907004],null,TITULOS),
     mkCat('auxiliar-segundo','Auxiliar Segundo','Administración',1643748,196230,null,[1684227,1725598,1764034,1803239,1843229],null,TITULOS),
     mkCat('auxiliar-tercero','Auxiliar Tercero','Administración',1616286,192951,null,[1656089,1696768,1734563,1773113,1812434],null,TITULOS),
@@ -542,7 +544,7 @@ function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).sli
 function sanitizeAg(a){
   var isOrig=ORIGINAL.some(function(o){return o.id===a.id;});
   return {id:String(a.id),nombre:String(a.nombre||'Acuerdo'),original:isOrig,
-    categorias:(a.categorias||[]).map(function(c){return {id:String(c.id),nombre:String(c.nombre),grupo:c.grupo?String(c.grupo):'',bonoMensual:num(c.bonoMensual),base:(c.base&&validKey(c.base.clave))?{clave:c.base.clave,basico:num(c.base.basico),viatico:num(c.base.viatico)}:null,meses:(c.meses||[]).filter(function(m){return validKey(m.clave);}).map(function(m){return {clave:m.clave,aumento:num(m.aumento),basico:num(m.basico),viatico:num(m.viatico),titulo:num(m.titulo),viaticoDM:num(m.viaticoDM),sac:!!m.sac};}).sort(byKey)};}),
+    categorias:(a.categorias||[]).map(function(c){return {id:String(c.id),nombre:String(c.nombre),grupo:c.grupo?String(c.grupo):'',bonoMensual:num(c.bonoMensual),base:(c.base&&validKey(c.base.clave))?{clave:c.base.clave,basico:num(c.base.basico),viatico:num(c.base.viatico),viaticoDM:num(c.base.viaticoDM)}:null,meses:(c.meses||[]).filter(function(m){return validKey(m.clave);}).map(function(m){return {clave:m.clave,aumento:num(m.aumento),basico:num(m.basico),viatico:num(m.viatico),titulo:num(m.titulo),viaticoDM:num(m.viaticoDM),sac:!!m.sac};}).sort(byKey)};}),
     bonos:{mensual:num(a.bonos&&a.bonos.mensual),compensador:num(a.bonos&&a.bonos.compensador)},
     pagos:(a.pagos||[]).map(function(p){return {id:String(p.id||uid()),tipo:TIPOS[p.tipo]?p.tipo:'bono_mensual',concepto:String(p.concepto||''),fecha:parseISO(p.fecha)?p.fecha:null,mes:validKey(p.mes)?p.mes:null};})};
 }
@@ -554,7 +556,7 @@ function loadCfg(){
   c.agreements.forEach(function(a){ var o=ORIGINAL.filter(function(x){return x.id===a.id;})[0]; if(!o) return;
     o.categorias.forEach(function(oc){ var sc=a.categorias.filter(function(x){return x.id===oc.id;})[0];
       if(!sc){ a.categorias.push(sanitizeAg({id:a.id,categorias:[clone(oc)]}).categorias[0]); return; }
-      if(!sc.grupo) sc.grupo=oc.grupo; if(!sc.base) sc.base=clone(oc.base); if(sc.nombre==='Conductor Guarda Único') sc.nombre=oc.nombre; });
+      if(!sc.grupo) sc.grupo=oc.grupo; if(!sc.base) sc.base=clone(oc.base); else if(sc.base.viaticoDM==null&&oc.base&&oc.base.viaticoDM!=null) sc.base.viaticoDM=oc.base.viaticoDM; if(sc.nombre==='Conductor Guarda Único') sc.nombre=oc.nombre; });
     var ord=o.categorias.map(function(x){return x.id;}); a.categorias=a.categorias.filter(function(x){return ord.indexOf(x.id)>=0;}); a.categorias.sort(function(x,y){var i=ord.indexOf(x.id),j=ord.indexOf(y.id); return (i<0?99:i)-(j<0?99:j);}); });
   if(safeGet(LS_DATAV)!==DATA_VER){ c.agreements.forEach(function(a){ var o=ORIGINAL.filter(function(x){return x.id===a.id;})[0]; if(!o) return;
       a.categorias.forEach(function(sc){ var oc=o.categorias.filter(function(x){return x.id===sc.id;})[0]; if(!oc) return;
@@ -650,13 +652,16 @@ function renderEvolucion(){
   var rb=toC(ref.basico), lb=toC(l.basico);
   if(m.length>(base?0:1)&&rb&&lb) tiles+=kpi('Tu sueldo básico sube',pct((lb/rb-1)*100,2),'De '+money(rb)+' en '+mesLabel(ref.clave)+' a '+money(lb)+' en '+mesLabel(l.clave)+' · +'+money(lb-rb),'lead');
   var rv=toC(ref.viatico), lv=toC(l.viatico);
-  if(hasV&&rv&&lv&&m.length>(base?0:1)) tiles+=kpi('Tu viático diario sube',pct((lv/rv-1)*100,2),'De '+money(rv)+' a '+money(lv)+' · +'+money(lv-rv)+' por día');
+  var rc=(ref.viatico!=null&&ref.viaticoDM!=null)?rv+toC(ref.viaticoDM):null, lc=(l.viatico!=null&&l.viaticoDM!=null)?lv+toC(l.viaticoDM):null;
+  if(hasV&&rv&&lv&&m.length>(base?0:1)){
+    if(rc&&lc) tiles+='<div class="kpi"><p class="k-l">Tu viático diario sube</p><div class="via2"><div><span>Unificado · de '+money(rv)+' a '+money(lv)+'</span><b>'+pct((lv/rv-1)*100,2)+'</b></div><div><span>Completo · de '+money(rc)+' a '+money(lc)+'</span><b>'+pct((lc/rc-1)*100,2)+'</b></div></div><p class="k-s">+'+money(lv-rv)+' el unificado y +'+money(lc-rc)+' el completo, por día</p></div>';
+    else tiles+=kpi('Tu viático diario sube',pct((lv/rv-1)*100,2),'De '+money(rv)+' a '+money(lv)+' · +'+money(lv-rv)+' por día'); }
   if(tiles) h+='<div class="sum">'+tiles+'</div>';
   h+='<h3 style="margin-bottom:12px">Mes por mes</h3><ol class="evl">';
-  var row=function(nombre,pill,cur,xb,xv,sub){ return '<li class="'+(cur?'cur':'')+'"><span class="evl-m">'+nombre+pill+'</span><span class="evl-b">'+money(xb)+'</span><span class="evl-s">'+sub+'</span><span class="evl-v">'+(hasV&&xv!=null?'Viático '+money(xv):'')+'</span></li>'; };
-  if(base) h+=row(mesLabel(base.clave),' <span class="pill">Último cobrado</span>',false,toC(base.basico),toC(base.viatico),'Punto de partida');
+  var row=function(nombre,pill,cur,xb,xv,xc,sub){ return '<li class="'+(cur?'cur':'')+'"><span class="evl-m">'+nombre+pill+'</span><span class="evl-b">'+money(xb)+'</span><span class="evl-s">'+sub+'</span>'+(hasV&&xv!=null?'<span class="evl-v"><span>Viático unificado <b>'+money(xv)+'</b></span>'+(xc!=null?'<span>Viático completo <b>'+money(xc)+'</b></span>':'')+'</span>':'')+'</li>'; };
+  if(base) h+=row(mesLabel(base.clave),' <span class="pill">Último cobrado</span>',false,toC(base.basico),toC(base.viatico),(base.viatico!=null&&base.viaticoDM!=null)?toC(base.viatico)+toC(base.viaticoDM):null,'Punto de partida');
   m.forEach(function(x,i){ var xb=toC(x.basico), ok=(xb&&rb&&!(i===0&&!base));
-    h+=row(mesLabel(x.clave),i===vi?' <span class="pill red">Vigente</span>':'',i===vi,xb,toC(x.viatico),ok?'Subió +'+money(xb-rb)+' ('+pct((xb/rb-1)*100,2)+')':''); });
+    h+=row(mesLabel(x.clave),i===vi?' <span class="pill red">Vigente</span>':'',i===vi,xb,toC(x.viatico),(x.viatico!=null&&x.viaticoDM!=null)?toC(x.viatico)+toC(x.viaticoDM):null,ok?'Subió +'+money(xb-rb)+' ('+pct((xb/rb-1)*100,2)+')':''); });
   el.innerHTML=h+'</ol>';
 }
 function renderBonos(){
