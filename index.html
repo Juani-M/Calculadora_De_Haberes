@@ -231,6 +231,8 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
 .orig:empty{display:none}
 .ghost-box{background:var(--warn-bg);padding:12px;border-radius:8px;margin-top:10px}
 .empty{background:var(--surface);border-radius:10px;padding:20px;color:var(--ink-2)}
+.firma{margin-top:14px;padding-bottom:6px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.firma strong{color:var(--ink)}
 .foot{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink-2);font-size:13px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:760px){
@@ -423,6 +425,7 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
   </section>
 
   <p class="foot">Los resultados son estimaciones orientativas. La liquidación oficial puede presentar diferencias según los conceptos y descuentos particulares de cada trabajador.</p>
+  <p class="firma"><strong>CROCANTIA</strong> · Hecho por <strong>esojsiulonayom</strong>, compañero conductor.<br>© 2026 esojsiulonayom. Todos los derechos reservados.</p>
 </main>
 <script>
 (function(){
@@ -771,7 +774,7 @@ function buildMsg(r,mes,ag,cat){
   if(r.inp.titulo) t.push('Título secundario: '+money(L.tituloM));
   if(r.inp.bonoMensual) t.push('Bono mensual: '+money(L.bonoM));
   if(r.inp.bonoComp) t.push('Bono compensador de aguinaldo: '+money(L.bonoC));
-  t.push('','*TOTAL ESTIMADO A COBRAR: '+money(L.total)+'*','','_Estimación orientativa. La liquidación oficial puede presentar diferencias._');
+  t.push('','*TOTAL ESTIMADO A COBRAR: '+money(L.total)+'*','','_Estimación orientativa. La liquidación oficial puede presentar diferencias._','','Calculado con *CROCANTIA* · calculadoradehaberes.vercel.app');
   return t.join('\n');
 }
 var lastMsg='';

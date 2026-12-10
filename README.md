@@ -24,3 +24,7 @@ Abrir `index.html` en un navegador. No requiere servidor.
 ## Aviso
 
 Los resultados son estimaciones orientativas. La liquidación oficial puede presentar diferencias según los conceptos y descuentos particulares de cada trabajador.
+
+## Autoría y derechos
+
+CROCANTIA fue creada por **esojsiulonayom**, compañero conductor. © 2026 esojsiulonayom. Todos los derechos reservados. Ver el archivo `LICENSE`.
