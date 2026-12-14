@@ -27,4 +27,4 @@ Los resultados son estimaciones orientativas. La liquidación oficial puede pres
 
 ## Autoría y derechos
 
-CROCANTIA fue creada por **esojsiulonayom**, compañero conductor. © 2026 esojsiulonayom. Todos los derechos reservados. Ver el archivo `LICENSE`.
+CROCANTIA fue creada por **esojsiulonayom**, tejedor de destinos en movimiento. © 2026 esojsiulonayom. Todos los derechos reservados. Ver el archivo `LICENSE`.
