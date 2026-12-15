@@ -1227,7 +1227,7 @@ $('#extras .tabs').addEventListener('keydown',function(e){
 
 /* ===== 8c. SEGUIMIENTO DE LA CLÁUSULA DE REVISIÓN POR INFLACIÓN ===== */
 var LS_IPC='crocantia.ipc.v1';
-var IPC_PUBLICADO={}; // datos oficiales del INDEC cargados en el código, por mes (ej.: '2026-11':'2,4'); se ven igual para todos
+var IPC_PUBLICADO={'2026-11':'1,5'}; // datos oficiales del INDEC cargados en el código, por mes (ej.: '2026-11':'2,4'); se ven igual para todos
 var IPC_REF={clave:'2026-10',v:2.2}; // último dato oficial del INDEC anterior al período del acuerdo (no incide)
 var IPC_MARGEN_MES=0.3, IPC_MARGEN_ACUM=0.5; // puntos porcentuales para el amarillo
 function cleanIpc(o){ var r={}; if(!o||typeof o!=='object') return r; Object.keys(o).forEach(function(k){ if(validKey(k)&&typeof o[k]==='string') r[k]=o[k]; }); return r; }
