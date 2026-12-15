@@ -300,6 +300,18 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
 .install p{margin:0;font-size:14.5px}
 .install ol{margin:8px 0 0;padding-left:20px;font-size:14.5px}.install li{margin:4px 0}
 .install .actions{margin-top:12px}
+
+/* Preguntas frecuentes */
+.faq-g{margin:26px 0 8px;font:700 13px var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
+.faq{background:#fff;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.faq summary{cursor:pointer;list-style:none;padding:15px 44px 15px 16px;font-weight:700;font-size:16px;position:relative;min-height:24px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:24px;line-height:1;color:var(--red)}
+.faq[open] summary::after{content:"−"}
+.faq[open]{border-left:5px solid var(--red)}
+.faq-a{padding:0 16px 14px;font-size:15px}
+.faq-a p{margin:0 0 10px}.faq-a ul{margin:0 0 10px;padding-left:20px}.faq-a li{margin:4px 0}
+.faq-a a{color:var(--red);font-weight:600}
 </style>
 <header class="top">
   <div class="wrap">
@@ -320,6 +332,7 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
     <a href="#bonos" data-v="bonos">Bonos y pagos especiales</a>
     <a href="#calendario" data-v="calendario">Calendario de pagos</a>
     <a href="#inflacion" data-v="inflacion">Gatillo inflación</a>
+    <a href="#faq" data-v="faq">Preguntas frecuentes</a>
   </div>
 </nav>
 <main class="wrap">
@@ -462,6 +475,36 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
     <p class="quote"><strong>Cláusula gatillo del acuerdo:</strong> «Si la inflación acumulada entre noviembre de 2026 y marzo de 2027 supera la recomposición salarial acordada, la diferencia se reconocerá en abril de 2027.»</p>
     <p class="note"><strong>¿Contra qué porcentaje se compara?</strong> Contra los aumentos pactados del acuerdo: 2,2 % + 2,2 % + 2 % + 2 % + 2 % de noviembre a marzo, compuestos, dan <strong>10,84 %</strong>, igual para todas las categorías. No es la suba del básico de cada categoría (por ejemplo, 12,06 % en Conductor): cada aumento se aplica sobre básico + bono y el bono queda fijo, por eso el básico sube un poco más. Tampoco se incluyen los conceptos no remunerativos. La cláusula no detalla el método; si el gremio lo precisa de otra forma, se actualiza acá.</p>
     <div id="ipc-body" style="margin-top:16px"></div>
+  </section>
+
+  <section class="view" id="v-faq" hidden>
+    <p class="eyebrow">Respuestas rápidas</p>
+    <h2>Preguntas frecuentes</h2>
+    <p class="lede">Tocá una pregunta para ver la respuesta. Si no encontrás lo que buscás, escribí una palabra abajo.</p>
+    <div class="field"><label for="faq-q">Buscar</label><input id="faq-q" type="search" placeholder="Por ejemplo: aguinaldo, hora extra, viático" autocomplete="off"></div>
+    <div id="faq-list">
+    <h3 class="faq-g">Sueldo y recibo</h3>
+    <details class="faq"><summary>¿Cómo se calcula mi sueldo?</summary><div class="faq-a"><p>Se suma el <b>sueldo básico</b> de tu categoría más el <b>escalafón</b>, que es el <b>1 %</b> del básico por cada año de antigüedad. Si trabajaste feriados u horas extras, se suman también. El resultado es el <b>total remunerativo</b> (el bruto).</p><p>A ese total se le descuenta el 19 % y lo que queda es tu <b>sueldo neto</b>.</p></div></details>
+    <details class="faq"><summary>¿Cuánto me descuentan?</summary><div class="faq-a"><p>El descuento de ley es el <b>19 %</b> del total remunerativo. Los viáticos y los bonos no tienen descuento.</p><p>Si en tu recibo te descuentan algo más (un adelanto, una cuota sindical, un embargo), eso no está en la estimación. Lo podés revisar en <a href="#recibo">Controlá tu recibo</a>.</p></div></details>
+    <details class="faq"><summary>¿Cómo se paga una hora extra?</summary><div class="faq-a"><p>Primero se calcula el <b>valor de la hora</b>: (básico + escalafón) ÷ 192.</p><ul><li><b>Hora extra al 50 %:</b> el valor de la hora × 1,5.</li><li><b>Hora extra al 100 %:</b> el valor de la hora × 2.</li></ul><p>Podés cargarlas en la <a href="#calculadora">calculadora</a>, en horas decimales (4,5) o en horas y minutos (1:22). Los minutos se pasan a decimales con 2 cifras: 7:19 se liquida como 7,32 horas.</p></div></details>
+    <details class="faq"><summary>¿Cómo se paga un feriado trabajado?</summary><div class="faq-a"><p>Cada feriado trabajado se paga como <b>8 horas</b> al valor de la hora. Solo se paga si lo trabajaste, y no suma escalafón aparte.</p></div></details>
+    <details class="faq"><summary>¿Por qué mi neto es un número redondo?</summary><div class="faq-a"><p>El recibo se paga redondeado al peso: la línea "Redondeos" de tu recibo hace ese ajuste. La app también redondea el neto al peso, para que coincida.</p></div></details>
+    <details class="faq"><summary>¿Los viáticos y los bonos vienen en el mismo recibo?</summary><div class="faq-a"><p>No. Se pagan en <b>otro recibo</b>, aparte del sueldo. Por eso no aparecen en el neto del sueldo. Un servicio da derecho a un viático.</p></div></details>
+    <details class="faq"><summary>¿Por qué mi recibo no coincide con la app?</summary><div class="faq-a"><p>La app calcula con lo que cargás en la calculadora. Las diferencias más comunes son:</p><ul><li>horas extras o feriados que no cargaste,</li><li>días de licencia sin goce de sueldo,</li><li>otra cantidad de años de antigüedad,</li><li>adelantos de sueldo u otros descuentos.</li></ul><p>En <a href="#recibo">Controlá tu recibo</a> cargás los importes de tu recibo y la app te indica dónde mirar.</p></div></details>
+    <h3 class="faq-g">Aguinaldo (SAC)</h3>
+    <details class="faq"><summary>¿Cuándo se cobra el medio aguinaldo de diciembre?</summary><div class="faq-a"><p>Por ley (art. 122 de la Ley de Contrato de Trabajo) la fecha es el <b>18 de diciembre</b>.</p><p>Según una interpretación del art. 128, el empleador tendría hasta 4 días hábiles más: hasta el <b>jueves 24 de diciembre de 2026</b>. Es una interpretación, no un texto expreso sobre el aguinaldo.</p></div></details>
+    <details class="faq"><summary>¿Cómo se calcula el aguinaldo?</summary><div class="faq-a"><p>Es el <b>50 %</b> de la mayor remuneración mensual del semestre. La app toma la de <b>diciembre</b>, que casi siempre es la más alta. Si en tu caso otro mes fue mayor, el monto real puede ser distinto.</p><p>Calculalo en la <a href="#calculadora">calculadora</a>, eligiendo el mes de diciembre.</p></div></details>
+    <h3 class="faq-g">Cláusula gatillo</h3>
+    <details class="faq"><summary>¿Qué es la cláusula gatillo?</summary><div class="faq-a"><p>Dice que si la inflación acumulada entre noviembre de 2026 y marzo de 2027 supera la recomposición salarial acordada, la diferencia se reconocerá en <b>abril de 2027</b>.</p><p>Mirá cómo viene en <a href="#inflacion">Gatillo inflación</a>.</p></div></details>
+    <details class="faq"><summary>¿Contra qué porcentaje se compara la inflación?</summary><div class="faq-a"><p>Contra el <b>10,84 %</b>, que es el resultado de sumar, uno sobre otro, los aumentos acordados. Vale igual para todas las categorías.</p><p>El 12,06 % que ves en Evolución salarial es otra cosa: es lo que sube el sueldo básico, porque los aumentos se aplican sobre básico más bono y el bono queda fijo. No es el número de la cláusula.</p></div></details>
+    <h3 class="faq-g">Sobre la app</h3>
+    <details class="faq"><summary>¿Mis datos se guardan o se envían a alguien?</summary><div class="faq-a"><p>No se envían. Lo que cargás queda guardado <b>solo en tu celular</b> (en el navegador). Si cambiás de teléfono o borrás los datos del navegador, hay que volver a cargarlo. Lo que escribís en Controlá tu recibo no se guarda.</p></div></details>
+    <details class="faq"><summary>¿Cómo cambio mi categoría?</summary><div class="faq-a"><p>En el encabezado, al lado del nombre de la categoría, tocá <b>Cambiar</b>. Toda la app se ajusta a la categoría que elijas.</p></div></details>
+    <details class="faq"><summary>¿Cómo la instalo en el celular?</summary><div class="faq-a"><p>En el Resumen, tocá <b>Instalar la app</b>. Si no aparece, en Android abrí el menú ⋮ de Chrome y elegí "Instalar aplicación". En iPhone, desde Safari tocá Compartir y después "Agregar a inicio".</p></div></details>
+    <details class="faq"><summary>¿De dónde sale el dólar?</summary><div class="faq-a"><p>Es la cotización oficial de venta del Banco Nación, y se muestra solo como referencia. Si no se puede obtener, podés cargarla a mano.</p></div></details>
+    <details class="faq"><summary>¿Es una liquidación oficial?</summary><div class="faq-a"><p>No. Son <b>estimaciones orientativas</b>. La liquidación oficial puede tener diferencias según los conceptos y descuentos particulares de cada trabajador. Ante cualquier duda, consultá con tu delegado o con Recursos Humanos.</p></div></details>
+    </div>
+    <p class="empty" id="faq-none" hidden>No encontramos esa palabra. Probá con otra, por ejemplo "sueldo" o "recibo".</p>
   </section>
 
   <section class="view" id="v-acuerdo" hidden>
@@ -972,6 +1015,16 @@ function renderCheck(){
 $('#chk-form').addEventListener('submit',function(e){e.preventDefault();});
 ['#in-rb','#in-rn'].forEach(function(sel){ $(sel).addEventListener('input',renderCheck); });
 
+/* ===== Preguntas frecuentes: buscador ===== */
+function faqNorm(t){ return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+function renderFaq(){
+  var q=faqNorm($('#faq-q').value.trim()), items=document.querySelectorAll('#faq-list .faq'), hay=0;
+  items.forEach(function(d){ var ok=!q||faqNorm(d.textContent).indexOf(q)>=0; d.hidden=!ok; if(ok) hay++; if(q&&ok) d.open=true; else if(!q) d.open=false; });
+  document.querySelectorAll('#faq-list .faq-g').forEach(function(g){ var n=g.nextElementSibling, v=false; while(n&&n.classList.contains('faq')){ if(!n.hidden) v=true; n=n.nextElementSibling; } g.hidden=!v; });
+  $('#faq-none').hidden=hay>0;
+}
+$('#faq-q').addEventListener('input',renderFaq);
+
 /* ===== 7. ADMINISTRACIÓN ===== */
 function r2(n){return Math.round(n*100)/100;}
 function okSave(){ saveCfg(); $('#admin-status').textContent=storageOk?'':'No se pudo guardar en este navegador: los cambios se perderán al cerrar.'; }
@@ -1031,7 +1084,7 @@ function renderChrome(){
 }
 
 /* ===== 8. EVENTOS ===== */
-var VIEWS=['resumen','evolucion','calculadora','recibo','bonos','calendario','inflacion','acuerdo'];
+var VIEWS=['resumen','evolucion','calculadora','recibo','bonos','calendario','inflacion','faq','acuerdo'];
 function show(name){
   if(VIEWS.indexOf(name)<0) name='resumen';
   VIEWS.forEach(function(v){$('#v-'+v).hidden=v!==name;});
