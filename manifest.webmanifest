@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "CROCANTIA | Acuerdo Salarial 2026-2027",
+  "short_name": "CROCANTIA",
+  "description": "Calculá tu sueldo neto, medio aguinaldo, viáticos y bonos del acuerdo salarial 2026-2027.",
+  "lang": "es-AR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FBF8F4",
+  "theme_color": "#C8102E",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

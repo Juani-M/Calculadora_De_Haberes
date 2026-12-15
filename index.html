@@ -18,6 +18,14 @@
 <meta name="twitter:image" content="https://calculadoradehaberes.vercel.app/og-image.png">
 <title>CROCANTIA | Acuerdo Salarial 2026-2027</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#C8102E">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CROCANTIA">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
@@ -267,6 +275,31 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
 .evl-s{grid-column:1/-1}
 .evl-v{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 18px}
 .evl-v b{color:var(--ink);font-weight:700}
+
+/* Controlá tu recibo */
+.ck-ref{background:#fff;border:1px solid var(--line);border-left:5px solid #0A4D8C;border-radius:10px;padding:14px 16px;margin:0 0 16px;font-size:14px}
+.ck-ref p{margin:0}.ck-ref p+p{margin-top:6px}.ck-ref b{font-weight:700}
+.ck-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ck-card{background:#fff;border:1px solid var(--line);border-top:4px solid #0A4D8C;border-radius:10px;padding:16px 18px;margin-top:14px;min-width:0}
+.ck-card h4{margin:0 0 10px;font:700 13px var(--f-body);letter-spacing:.06em;text-transform:uppercase}
+.ck-card dl{margin:0}
+.ck-card .ln{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px;border-bottom:1px solid var(--line)}
+.ck-card .ln:last-of-type{border-bottom:0}
+.ck-card dt{color:var(--ink-2)}.ck-card dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.ck-card .ck-d{margin:10px 0 0;font-size:14px}
+.ck-card.ok{border-top-color:#1f8a4c}.ck-card.dif{border-top-color:#e0a100}.ck-card.bad{border-top-color:var(--red)}
+.ck-top{border-radius:10px;padding:16px 18px;margin-top:6px;font-size:15px}
+.ck-top strong{display:block;font:800 19px/1.25 var(--f-display);margin-bottom:4px}
+.ck-top.ok{background:#e8f5ed;border:1px solid #1f8a4c}.ck-top.dif{background:#fff6d9;border:1px solid #e0a100}
+.ck-tips{margin:10px 0 0;padding-left:18px;font-size:14px}.ck-tips li{margin:5px 0}
+@media(max-width:760px){.ck-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Instalar en el celular */
+.install{border-left:5px solid var(--red);margin:16px 0}
+.install h3{margin:0 0 6px;font-size:18px}
+.install p{margin:0;font-size:14.5px}
+.install ol{margin:8px 0 0;padding-left:20px;font-size:14.5px}.install li{margin:4px 0}
+.install .actions{margin-top:12px}
 </style>
 <header class="top">
   <div class="wrap">
@@ -283,6 +316,7 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
     <a href="#resumen" data-v="resumen">Resumen general</a>
     <a href="#evolucion" data-v="evolucion">Evolución salarial</a>
     <a href="#calculadora" data-v="calculadora">Calculadora de haberes</a>
+    <a href="#recibo" data-v="recibo">Controlá tu recibo</a>
     <a href="#bonos" data-v="bonos">Bonos y pagos especiales</a>
     <a href="#calendario" data-v="calendario">Calendario de pagos</a>
     <a href="#inflacion" data-v="inflacion">Gatillo inflación</a>
@@ -294,6 +328,7 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
   <section class="view" id="v-resumen" hidden>
     <h2>Resumen general</h2>
     <div class="panel catpick"><label for="sel-cat-r">Elegí tu categoría</label><select id="sel-cat-r"></select><p class="hint">Toda la aplicación (evolución, calculadora, bonos y calendario) se ajusta a la categoría que elijas. Queda guardada en este dispositivo.</p></div>
+    <section class="panel install" id="install" aria-labelledby="inst-t" hidden></section>
     <p class="lede" style="margin-top:16px">Los valores vigentes se calculan según la fecha de hoy. Para saber cuánto cobrarías en un mes, usá la calculadora.</p>
     <div id="resumen-body"></div>
   </section>
@@ -374,6 +409,27 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
       </div>
       <div id="calc-out" aria-live="polite"></div>
     </div>
+  </section>
+
+  <section class="view" id="v-recibo" hidden>
+    <p class="eyebrow">Compará con tu recibo</p>
+    <h2>Controlá tu recibo</h2>
+    <p class="lede">Cargá lo que figura en tu recibo de sueldo y la aplicación lo compara con lo que calcula. Si hay diferencia, te muestra dónde mirar.</p>
+    <div id="chk-ref"></div>
+    <form class="panel" id="chk-form" novalidate autocomplete="off">
+      <div class="field">
+        <label for="in-rb">Total remunerativo del recibo</label>
+        <div class="money"><span aria-hidden="true">$</span><input id="in-rb" inputmode="decimal" placeholder="0,00" aria-describedby="e-rb"></div>
+        <p class="hint">La suma de los conceptos remunerativos (sueldo básico, escalafón, horas extras, feriados), antes de los descuentos.</p><p class="err" id="e-rb" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="in-rn">Neto a cobrar del recibo</label>
+        <div class="money"><span aria-hidden="true">$</span><input id="in-rn" inputmode="decimal" placeholder="0,00" aria-describedby="e-rn"></div>
+        <p class="hint">El importe final que te depositan, ya con los descuentos. Podés cargar solo uno de los dos, pero con los dos el control es más preciso.</p><p class="err" id="e-rn" role="alert"></p>
+      </div>
+      <p class="hint" style="margin:0">Cargá solo el recibo de sueldo del mes. Los viáticos y los bonos se pagan en otro recibo. Lo que escribís acá no se guarda ni se envía a ningún lado.</p>
+    </form>
+    <div id="chk-out" aria-live="polite"></div>
   </section>
 
   <section class="view" id="v-bonos" hidden>
@@ -807,7 +863,7 @@ function usdBlock(totalC){
 function renderCalcResults(){
   ensureExtras(); syncTitulo(); syncViaTipo();
   var c=ctx(), out=$('#calc-out'), mes=curMes();
-  if(!mes){ out.innerHTML='<div class="empty">Elegí un mes con valores cargados para ver la liquidación.</div>'; return; }
+  if(!mes){ out.innerHTML='<div class="empty">Elegí un mes con valores cargados para ver la liquidación.</div>'; renderCheck(); return; }
   var r=calcState(c.ag,mes), L=r.L, I=r.inp;
   ['basico','esc','serv','viatico','fer','hx','hx1','vac'].forEach(function(k){setErr(k,r.errs[k]);});
   var hb=$('#h-basico'), hv=$('#h-viatico'), pe=parseAR($('#in-esc').value);
@@ -843,7 +899,78 @@ function renderCalcResults(){
   h+='<p class="note">Estimación orientativa. La liquidación oficial puede presentar diferencias según los conceptos y descuentos particulares de cada trabajador.</p>';
   out.innerHTML=h;
   updateExtraSummary(r);
+  renderCheck();
 }
+
+/* ===== Controlá tu recibo: compara el recibo con la estimación ===== */
+var CHK_TOL=100; /* 1 peso, en centavos: el recibo se redondea al peso */
+function chkRead(raw){ var p=parseAR(raw); if(p.empty) return {c:null}; if(p.error||!(p.value>0)||p.value>1e9) return {c:null,err:true}; return {c:Math.round(p.value*100)}; }
+function chkDif(d){ return (d>0?'+':'−')+money(Math.abs(d)); }
+function chkPorUnidad(I,L,mut){ var I2=clone(I); mut(I2); var L2=liquidar(I2); return (L2.remun!=null&&L.remun!=null)?L2.remun-L.remun:null; }
+function chkAprox(x,dec){ return (Math.round(x*Math.pow(10,dec))/Math.pow(10,dec)).toString().replace('.',','); }
+function renderCheck(){
+  var out=$('#chk-out'), ref=$('#chk-ref'); if(!out) return;
+  var c=ctx(), mes=curMes();
+  if(!mes){ ref.innerHTML=''; out.innerHTML='<div class="empty">Elegí un mes con valores cargados en la calculadora para poder comparar.</div>'; return; }
+  var r=calcState(c.ag,mes), L=r.L, I=r.inp;
+  var det=[I.anios!==''?I.anios+(I.anios==='1'?' año':' años')+' de antigüedad':null, I.feriados>0?I.feriados+(I.feriados===1?' feriado trabajado':' feriados trabajados'):null, I.extraHoras>0?fmtHM(I.extraHoras)+' h extras al 50 %':null, I.extra100Horas>0?fmtHM(I.extra100Horas)+' h extras al 100 %':null].filter(Boolean);
+  var rb=$('#in-rb'), rn=$('#in-rn');
+  ref.innerHTML='<div class="ck-ref"><p>Se compara con tu cálculo de <b>'+mesLabel(mes.clave)+'</b> · '+esc(c.cat?c.cat.nombre:'')+(det.length?' · '+det.join(' · '):'')+'.</p><p>Si tu recibo tiene horas extras, feriados u otra antigüedad, cargalas primero en la <button type="button" class="link" data-go="calculadora">calculadora</button> y volvé.</p></div>';
+  if(L.remun==null){ out.innerHTML='<div class="empty">Para comparar, completá primero el sueldo básico y los años de antigüedad en la <button type="button" class="link" data-go="calculadora">calculadora</button>.</div>'; return; }
+  var B=chkRead(rb.value), N=chkRead(rn.value);
+  $('#e-rb').textContent=B.err?'Ingresá solo números; usá coma para los decimales.':''; $('#e-rn').textContent=N.err?'Ingresá solo números; usá coma para los decimales.':'';
+  [[rb,B],[rn,N]].forEach(function(x){ if(x[1].err) x[0].setAttribute('aria-invalid','true'); else x[0].removeAttribute('aria-invalid'); });
+  if(B.err||N.err){ out.innerHTML=''; return; }
+  var ln=function(l,v){return '<div class="ln"><dt>'+l+'</dt><dd>'+v+'</dd></div>';};
+  if(B.c==null&&N.c==null){
+    out.innerHTML='<div class="ck-card"><h4>Tu estimación para comparar</h4><dl>'+ln('Total remunerativo (bruto)',money(L.remun))+ln('Descuentos de ley ('+DESCUENTO_LEY+' %)','−'+money(L.descLey))+ln('Sueldo neto',money(L.neto))+'</dl><p class="ck-d">Cargá arriba los importes de tu recibo para ver si coinciden.</p></div>';
+    return;
+  }
+  var h='', okAll=true, tips=[];
+  /* bruto */
+  if(B.c!=null){
+    var dB=B.c-L.remun, okB=Math.abs(dB)<=CHK_TOL; if(!okB) okAll=false;
+    h+='<div class="ck-card '+(okB?'ok':'dif')+'"><h4>Total remunerativo</h4><dl>'+ln('Tu recibo',money(B.c))+ln('Tu estimación',money(L.remun))+(okB?'':ln('Diferencia',chkDif(dB)))+'</dl><p class="ck-d"><span class="ipc-chip ipc-'+(okB?'g':'y')+'"><i></i>'+(okB?'Coincide':(dB>0?'Tu recibo paga más':'Tu recibo paga menos'))+'</span></p></div>';
+    if(!okB){
+      var a=Math.abs(dB), u50=chkPorUnidad(I,L,function(i){i.extraHoras=(i.extraHoras||0)+1;}), u100=chkPorUnidad(I,L,function(i){i.extra100Horas=(i.extra100Horas||0)+1;}), uF=chkPorUnidad(I,L,function(i){i.feriadoHoras=(i.feriadoHoras||0)+HORAS_FERIADO;}), uA=null;
+      if(I.basicoC!=null&&I.escPct!=null) uA=chkPorUnidad(I,L,function(i){i.escPct=i.escPct+ESCALAFON_POR_ANIO; i.escC=Math.round(i.basicoC*(i.escPct)/100);});
+      if(dB>0){
+        tips.push('Tu recibo tiene <b>'+money(a)+'</b> más que tu cálculo. Puede haber conceptos que no cargaste en la calculadora:');
+        var eq=[];
+        if(u50>0) eq.push('<b>'+fmtHM(a/u50)+' h</b> extras al 50 % (cada hora suma '+money(u50)+')');
+        if(uF>0){ var nf=a/uF; if(Math.abs(nf-Math.round(nf))<0.06&&Math.round(nf)>=1) eq.push('<b>'+Math.round(nf)+(Math.round(nf)===1?' feriado trabajado':' feriados trabajados')+'</b> (cada uno suma '+money(uF)+')'); }
+        if(uA>0){ var na2=a/uA; if(Math.abs(na2-Math.round(na2))<0.06&&Math.round(na2)>=1) eq.push('<b>'+Math.round(na2)+(Math.round(na2)===1?' año':' años')+' más de antigüedad</b> (cada año suma '+money(uA)+')'); }
+        if(eq.length) tips.push('Esa diferencia equivale a, por ejemplo: '+eq.join('; o ')+'.');
+      } else {
+        tips.push('Tu recibo tiene <b>'+money(a)+'</b> menos que tu cálculo. Revisá si:');
+        var perDia=(I.basicoC!=null&&I.escPct!=null)?Math.round(I.basicoC/HORAS_MES*HORAS_FERIADO*(1+I.escPct/100)):null, nd=perDia>0?a/perDia:null, ex=[];
+        if(nd!=null&&Math.abs(nd-Math.round(nd))<0.06&&Math.round(nd)>=1) ex.push('tuviste <b>'+Math.round(nd)+(Math.round(nd)===1?' día':' días')+' de licencia sin goce de sueldo</b> (cada día descuenta unos '+money(perDia)+')');
+        else if(perDia>0) ex.push('tuviste días de licencia sin goce de sueldo (cada día descuenta unos '+money(perDia)+')');
+        if(uA>0){ var nm=a/uA; if(Math.abs(nm-Math.round(nm))<0.06&&Math.round(nm)>=1) ex.push('tu recibo cuenta <b>'+Math.round(nm)+(Math.round(nm)===1?' año':' años')+' menos de antigüedad</b> que lo cargado'); }
+        if(u50>0&&I.extraHoras>0&&a<=I.extraHoras*u50+CHK_TOL) ex.push('cargaste de más horas extras (cada hora al 50 % suma '+money(u50)+')');
+        ex.push('el sueldo básico de tu recibo es distinto del de la escala');
+        tips.push('<ul class="ck-tips"><li>'+ex.join('</li><li>')+'</li></ul>');
+      }
+    }
+  }
+  /* neto */
+  if(N.c!=null){
+    var baseB=B.c!=null?B.c:L.remun, descB=Math.round(baseB*DESCUENTO_LEY/100), netoEsp=Math.round((baseB-descB)/100)*100, dN=N.c-netoEsp, okN=Math.abs(dN)<=CHK_TOL, dN2=N.c-L.neto;
+    if(!okN) okAll=false;
+    h+='<div class="ck-card '+(okN?'ok':'dif')+'"><h4>Neto a cobrar</h4><dl>'+ln('Tu recibo',money(N.c))+ln(B.c!=null?'Esperado con el bruto de tu recibo':'Tu estimación',money(B.c!=null?netoEsp:L.neto))+(okN?'':ln('Diferencia',chkDif(dN)))+'</dl><p class="ck-d"><span class="ipc-chip ipc-'+(okN?'g':'y')+'"><i></i>'+(okN?'Coincide':(dN>0?'Tu recibo paga más':'Tu recibo paga menos'))+'</span></p></div>';
+    if(!okN){
+      if(B.c!=null){
+        var pctD=(B.c-N.c)/B.c*100;
+        if(dN<0) tips.push('Con el bruto de tu recibo, los descuentos de ley ('+DESCUENTO_LEY+' %) dejarían un neto de <b>'+money(netoEsp)+'</b>. Tu recibo descuenta <b>'+money(-dN)+'</b> más (en total '+pct(pctD)+' del bruto). Puede ser un adelanto de sueldo, una cuota sindical o mutual, un embargo u otro descuento que no está en la estimación.');
+        else tips.push('Con el bruto de tu recibo, los descuentos de ley ('+DESCUENTO_LEY+' %) dejarían un neto de <b>'+money(netoEsp)+'</b>. Tu recibo descuenta <b>'+money(dN)+'</b> menos (en total '+pct(pctD)+' del bruto). Revisá si tu recibo tiene un porcentaje de descuento distinto.');
+      } else tips.push('Cargá también el total remunerativo de tu recibo para saber si la diferencia viene del bruto o de los descuentos.');
+    }
+  }
+  var top=okAll?'<div class="ck-top ok"><strong>Tu recibo coincide con la estimación</strong>Los importes que cargaste están dentro de $1 de lo que calcula la aplicación.</div>':'<div class="ck-top dif"><strong>Hay diferencias para revisar</strong>No significa que haya un error: puede haber conceptos propios de tu recibo que la calculadora no incluye.</div>';
+  out.innerHTML=top+'<div class="ck-grid">'+h+'</div>'+(tips.length?'<div class="ck-card dif"><h4>Qué mirar</h4><p class="ck-d" style="margin-top:0">'+tips.join('</p><p class="ck-d">')+'</p></div>':'')+'<p class="note">Se considera que coincide si la diferencia es de hasta $1 (el recibo se paga redondeado al peso). Ante cualquier duda, consultá con tu delegado o con Recursos Humanos: esta comparación es orientativa.</p>';
+}
+$('#chk-form').addEventListener('submit',function(e){e.preventDefault();});
+['#in-rb','#in-rn'].forEach(function(sel){ $(sel).addEventListener('input',renderCheck); });
 
 /* ===== 7. ADMINISTRACIÓN ===== */
 function r2(n){return Math.round(n*100)/100;}
@@ -904,7 +1031,7 @@ function renderChrome(){
 }
 
 /* ===== 8. EVENTOS ===== */
-var VIEWS=['resumen','evolucion','calculadora','bonos','calendario','inflacion','acuerdo'];
+var VIEWS=['resumen','evolucion','calculadora','recibo','bonos','calendario','inflacion','acuerdo'];
 function show(name){
   if(VIEWS.indexOf(name)<0) name='resumen';
   VIEWS.forEach(function(v){$('#v-'+v).hidden=v!==name;});
@@ -1121,10 +1248,33 @@ function updateIpcDetail(){
 }
 document.addEventListener('input',function(e){ var k=e.target&&e.target.dataset&&e.target.dataset.ipc; if(!k) return; ipc[k]=e.target.value; safeSet(LS_IPC,ipc); updateIpcDetail(); renderResumen(); });
 
+/* ===== Instalar la app en el celular (PWA) ===== */
+var LS_PWA='crocantia.pwa.v1', installEv=null;
+function esStandalone(){ try{ return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true; }catch(e){ return false; } }
+function renderInstall(){
+  var el=$('#install'); if(!el) return;
+  var st=safeGet(LS_PWA)||{}, ua=navigator.userAgent||'';
+  var ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), android=/Android/i.test(ua);
+  if(esStandalone()||st.hide||!(installEv||ios||android)){ el.hidden=true; el.innerHTML=''; return; }
+  var h='<h3 id="inst-t">Tené CROCANTIA a un toque</h3>';
+  if(installEv) h+='<p>Instalá la app en tu celular: se abre desde un ícono, como cualquier otra, y funciona aunque no tengas internet.</p><div class="actions"><button type="button" class="btn" data-act="pwa-install">Instalar la app</button><button type="button" class="btn ghost" data-act="pwa-hide">Ahora no</button></div>';
+  else if(ios) h+='<p>Guardala en la pantalla de inicio de tu iPhone para abrirla como una app y verla sin internet:</p><ol><li>Tocá el botón <strong>Compartir</strong> (el cuadrado con la flecha hacia arriba), abajo en Safari.</li><li>Elegí <strong>Agregar a inicio</strong>.</li><li>Tocá <strong>Agregar</strong>.</li></ol><div class="actions"><button type="button" class="btn ghost" data-act="pwa-hide">Ya la agregué</button></div>';
+  else h+='<p>Guardala en tu pantalla de inicio para abrirla como una app y verla sin internet:</p><ol><li>Tocá el menú <strong>⋮</strong> del navegador (arriba a la derecha).</li><li>Elegí <strong>Instalar aplicación</strong> o <strong>Agregar a la pantalla de inicio</strong>.</li></ol><div class="actions"><button type="button" class="btn ghost" data-act="pwa-hide">Ya la agregué</button></div>';
+  el.innerHTML=h; el.hidden=false;
+}
+window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); installEv=e; renderInstall(); });
+window.addEventListener('appinstalled',function(){ installEv=null; safeSet(LS_PWA,{hide:true}); renderInstall(); });
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('[data-act^="pwa-"]'); if(!a) return;
+  if(a.dataset.act==='pwa-hide'){ safeSet(LS_PWA,{hide:true}); renderInstall(); return; }
+  if(a.dataset.act==='pwa-install'&&installEv){ var ev=installEv; installEv=null; try{ ev.prompt(); if(ev.userChoice&&ev.userChoice.then) ev.userChoice.then(function(c){ if(c&&c.outcome==='accepted') safeSet(LS_PWA,{hide:true}); renderInstall(); }); }catch(x){} renderInstall(); }
+});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){ window.addEventListener('load',function(){ try{ navigator.serviceWorker.register('/sw.js').catch(function(){}); }catch(e){} }); }
+
 /* ===== 9. INICIO ===== */
 renderChrome(); refreshCalcSelects(); syncEsc(); fillFromAgreement(true); renderAll(); buildAdmin(); route();
 if(!location.hash) show('resumen');
-syncUsd(); loadUsd();
+syncUsd(); loadUsd(); renderInstall();
 window.__crocantia={liquidar:liquidar,parseAR:parseAR,money:money};
 })();
 </script>
