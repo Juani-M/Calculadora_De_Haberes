@@ -312,6 +312,13 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
 .faq-a{padding:0 16px 14px;font-size:15px}
 .faq-a p{margin:0 0 10px}.faq-a ul{margin:0 0 10px;padding-left:20px}.faq-a li{margin:4px 0}
 .faq-a a{color:var(--red);font-weight:600}
+
+/* Compartir la app */
+.share{margin:20px 0}
+.share h3{margin:0 0 6px;font-size:18px}
+.share p{margin:0;font-size:14.5px}
+.share .actions{margin-top:12px}
+.share .hint{margin-top:8px;min-height:1.2em}
 </style>
 <header class="top">
   <div class="wrap">
@@ -344,6 +351,12 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
     <section class="panel install" id="install" aria-labelledby="inst-t" hidden></section>
     <p class="lede" style="margin-top:16px">Los valores vigentes se calculan según la fecha de hoy. Para saber cuánto cobrarías en un mes, usá la calculadora.</p>
     <div id="resumen-body"></div>
+    <section class="panel share" aria-labelledby="sh-t">
+      <h3 id="sh-t">Compartí CROCANTIA con tus compañeros</h3>
+      <p>Mandales el link por WhatsApp para que ellos también calculen cuánto van a cobrar. Es gratis y no piden registrarse.</p>
+      <div class="actions"><a class="btn" id="share-wa" target="_blank" rel="noopener noreferrer" href="#">Compartir por WhatsApp</a><button type="button" class="btn ghost" id="share-copy">Copiar el link</button></div>
+      <p class="hint" id="share-ok" role="status" aria-live="polite"></p>
+    </section>
   </section>
 
   <section class="view" id="v-evolucion" hidden>
@@ -1024,6 +1037,16 @@ function renderFaq(){
   $('#faq-none').hidden=hay>0;
 }
 $('#faq-q').addEventListener('input',renderFaq);
+
+/* ===== Compartir la app por WhatsApp ===== */
+var APP_URL='https://calculadoradehaberes.vercel.app';
+var APP_MSG='*CROCANTIA | Acuerdo Salarial 2026-2027*\nCalculá en el celular cuánto vas a cobrar con el nuevo acuerdo: sueldo neto, aguinaldo, viáticos y bonos. Es gratis, no pide registrarse y tus datos no se envían a nadie.\n\n👉 '+APP_URL;
+$('#share-wa').href='https://wa.me/?text='+encodeURIComponent(APP_MSG);
+$('#share-copy').addEventListener('click',function(){
+  var ok=$('#share-ok'), fin=function(t){ ok.textContent=t; };
+  try{ navigator.clipboard.writeText(APP_URL).then(function(){ fin('Link copiado. Ya podés pegarlo donde quieras.'); },function(){ fin('No se pudo copiar. El link es: '+APP_URL); }); }
+  catch(e){ fin('No se pudo copiar. El link es: '+APP_URL); }
+});
 
 /* ===== 7. ADMINISTRACIÓN ===== */
 function r2(n){return Math.round(n*100)/100;}
