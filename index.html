@@ -59,7 +59,10 @@ h1,h2,h3,h4,p{margin:0}
 .tabs{display:grid;grid-template-columns:repeat(2,1fr);margin:12px 0 16px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
 .tabs button{min-width:0;min-height:44px;padding:6px 8px;background:#fff;border:0;font:600 14px/1.25 var(--f-body);color:var(--ink-2);cursor:pointer}
 .tabs button+button{border-left:1px solid var(--line)}
-#extras .tabs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#extras .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+#extras .tabs button:nth-child(odd){border-left:0}
+#extras .tabs button:nth-child(n+3){border-top:1px solid var(--line)}
+.vacexp{margin-top:12px;font-size:14px}
 .tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
 .tabs button:focus-visible{outline:2px solid var(--red);outline-offset:-3px}
 .cnt{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--surface-2);color:var(--ink);font-size:12px;margin-left:4px;text-align:center}
@@ -412,13 +415,13 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
         <p class="hint" id="h-sacm">El medio aguinaldo es la mitad de la remuneración más alta del semestre y la aplicación usa la de diciembre. Si otro mes fue más alto (por ejemplo, uno con vacaciones o muchas horas extras), ingresá acá el <strong>total remunerativo</strong> de ese recibo.</p><p class="err" id="e-sacm" role="alert"></p>
       </div>
       <section class="panel extras" id="extras" aria-labelledby="ex-title">
-        <h3 id="ex-title">Feriados y horas extras</h3>
+        <h3 id="ex-title">Feriados, horas extras y vacaciones</h3>
         <p class="hint">Se cargan a mano para el mes elegido y se suman al sueldo bruto remunerativo.</p>
-        <div class="tabs" role="tablist" aria-label="Feriados y horas extras">
+        <div class="tabs" role="tablist" aria-label="Feriados, horas extras y vacaciones">
           <button type="button" role="tab" id="tab-fer" data-xt="fer" aria-selected="true" aria-controls="pn-fer">Feriados trabajados <span class="cnt" id="cnt-fer"></span></button>
           <button type="button" role="tab" id="tab-hx" data-xt="hx" aria-selected="false" aria-controls="pn-hx" tabindex="-1">Horas extras 50 % <span class="cnt" id="cnt-hx"></span></button>
           <button type="button" role="tab" id="tab-hx1" data-xt="hx1" aria-selected="false" aria-controls="pn-hx1" tabindex="-1">Horas extras 100 % <span class="cnt" id="cnt-hx1"></span></button>
-          <button type="button" role="tab" id="tab-vac" hidden data-xt="vac" aria-selected="false" aria-controls="pn-vac" tabindex="-1">Plus vacacional <span class="cnt" id="cnt-vac"></span></button>
+          <button type="button" role="tab" id="tab-vac" data-xt="vac" aria-selected="false" aria-controls="pn-vac" tabindex="-1">Plus vacacional <span class="cnt" id="cnt-vac"></span></button>
         </div>
         <div role="tabpanel" id="pn-fer" aria-labelledby="tab-fer">
           <div class="field"><label for="in-fer">Cantidad de feriados trabajados</label><input id="in-fer" inputmode="numeric" placeholder="0" aria-describedby="h-fer e-fer"><p class="hint" id="h-fer">Cada feriado trabajado se computa como 8 horas y se paga una vez más (recargo del 100 %), porque la jornada normal de ese día ya está en el sueldo básico.</p><p class="err" id="e-fer" role="alert"></p></div>
@@ -433,7 +436,7 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
           <div class="xsum" id="xs-hx1"></div>
         </div>
         <div role="tabpanel" id="pn-vac" aria-labelledby="tab-vac" hidden>
-          <div class="field"><label for="in-vac">Días de vacaciones gozados en el mes</label><input id="in-vac" inputmode="numeric" placeholder="0" aria-describedby="h-vac e-vac"><p class="hint" id="h-vac">Ingresá a mano los días de vacaciones que tomaste este mes. El plus vacacional es el sueldo bruto de ese mes dividido 25 y multiplicado por los días.</p><p class="err" id="e-vac" role="alert"></p></div>
+          <div class="field"><label for="in-vac">Días de vacaciones del mes</label><input id="in-vac" inputmode="numeric" placeholder="0" aria-describedby="h-vac e-vac"><p class="hint" id="h-vac">Es solo una estimación para que te des una idea. Tu recibo puede dar distinto.</p><p class="err" id="e-vac" role="alert"></p></div><div class="field"><label for="in-vacb">Base mensual (opcional)</label><div class="money"><span aria-hidden="true">$</span><input id="in-vacb" inputmode="decimal" placeholder="Automática" aria-describedby="h-vacb e-vacb"></div><p class="hint" id="h-vacb">Si no la cargás, usamos tu sueldo bruto del mes.</p><p class="err" id="e-vacb" role="alert"></p></div><p class="vacexp"><b>Cómo se calcula:</b> base mensual ÷ 25 × días de vacaciones. Cada día de vacaciones reemplaza 8 horas de trabajo, por eso se cobran menos horas normales.</p>
           <div class="xsum" id="xs-vac"></div>
         </div>
       </section>
@@ -552,9 +555,9 @@ details.cfg>summary{cursor:pointer;padding:16px 0;font:700 18px var(--f-display)
 /* ===== 1. DATOS ORIGINALES (referencia histórica, solo lectura) ===== */
 var DESCUENTO_LEY = 19; // fijo: no existe ningún control para modificarlo
 var ESCALAFON_POR_ANIO = 1; // % del básico por cada año de antigüedad; fijo
-var PLUS_VAC_ACTIVO = false; // pausado: poner en true (y volver a 3 columnas en .tabs, título y aria-label) para reactivar el plus vacacional
+var PLUS_VAC_ACTIVO = true; // estimación orientativa: el valor del día lo define la empresa y se puede reemplazar con el de tu recibo
 var DIAS_TRABAJADOS_MES = 24; // jornada de las categorías sin servicios: sueldo neto ÷ 24 días
-var DIVISOR_VACACIONES = 25; // plus vacacional = sueldo bruto del mes ÷ 25 × días; fijo
+var DIVISOR_VACACIONES = 25; // valor del día = sueldo bruto del mes ÷ 25 (estimación); plus vacacional = valor del día × días
 var HORAS_MES = 192, HORAS_FERIADO = 8, RECARGO_FERIADO = 1, RECARGO_EXTRA = 1.5, RECARGO_EXTRA100 = 2; // fijos: divisor del valor hora, horas por feriado y recargos
 function deepFreeze(o){ Object.getOwnPropertyNames(o).forEach(function(k){ if(o[k]&&typeof o[k]==='object') deepFreeze(o[k]); }); return Object.freeze(o); }
 var AUMENTOS=[2.2,2.2,2.0,2.0,2.0], CLAVES=['2026-11','2026-12','2027-01','2027-02','2027-03'];
@@ -640,15 +643,21 @@ function liquidar(i){
   L.extras=xh>0?(L.base!=null?Math.round(L.base*xh*RECARGO_EXTRA/HORAS_MES):null):0;
   L.extras100=xh1>0?(L.base!=null?Math.round(L.base*xh1*RECARGO_EXTRA100/HORAS_MES):null):0;
   /* El escalafón se aplica sobre el básico y sobre las horas extras al 50 % (no sobre feriados ni horas extras al 100 %), como en el recibo de sueldo */
-  L.esc=(L.base!=null&&L.extras!=null&&i.escPct!=null)?Math.round((L.basico+L.extras)*i.escPct/100):null;
-  L.bruto=(L.esc!=null&&L.feriados!=null&&L.extras100!=null)?L.basico+L.esc+L.feriados+L.extras+L.extras100:null;
   var vd=i.vacDias||0;
-  L.valorDiaVac=L.bruto!=null?Math.round(L.bruto/DIVISOR_VACACIONES):null;
-  L.plusVac=vd>0?(L.bruto!=null?Math.round(L.bruto*vd/DIVISOR_VACACIONES):null):0;
+  /* Con vacaciones, los días gozados reemplazan horas normales: el recibo liquida menos horas normales (por defecto 192 h - 8 h por día) y las vacaciones se pagan aparte */
+  L.horasNormales=vd>0?Math.max(0,HORAS_MES-8*vd):HORAS_MES;
+  L.basicoPag=(vd>0&&L.basico!=null)?Math.round(L.basico*L.horasNormales/HORAS_MES):L.basico;
+  L.esc=(L.base!=null&&L.extras!=null&&i.escPct!=null)?Math.round((L.basicoPag+L.extras)*i.escPct/100):null;
+  L.bruto=(L.esc!=null&&L.feriados!=null&&L.extras100!=null)?L.basicoPag+L.esc+L.feriados+L.extras+L.extras100:null;
+  /* base del valor del día: el mes completo, sin descontar las horas reemplazadas */
+  L.brutoMes=(L.base!=null&&L.extras!=null&&i.escPct!=null&&L.feriados!=null&&L.extras100!=null)?L.basico+Math.round((L.basico+L.extras)*i.escPct/100)+L.feriados+L.extras+L.extras100:null;
+  L.vacManual=i.vacBaseC!=null; L.baseVac=L.vacManual?i.vacBaseC:L.brutoMes;
+  L.valorDiaVac=L.baseVac!=null?Math.round(L.baseVac/DIVISOR_VACACIONES):null;
+  L.plusVac=vd>0?(L.baseVac!=null?Math.round(L.baseVac*vd/DIVISOR_VACACIONES):null):0;
   L.remun=(L.bruto!=null&&L.plusVac!=null)?L.bruto+L.plusVac:null;
   L.descLey=L.remun!=null?Math.round(L.remun*DESCUENTO_LEY/100):null;
   L.neto=L.remun!=null?Math.round((L.remun-L.descLey)/100)*100:null; /* el recibo se paga redondeado al peso */
-  if(i.sac){ L.sacBase=L.bruto!=null?Math.max(L.bruto,i.sacMejorC||0):null; L.sacOtroMes=L.bruto!=null&&(i.sacMejorC||0)>L.bruto; L.sacBruto=L.sacBase!=null?Math.round(L.sacBase/2):null; L.sacDesc=L.sacBruto!=null?Math.round(L.sacBruto*DESCUENTO_LEY/100):null; L.sacNeto=L.sacBruto!=null?Math.round((L.sacBruto-L.sacDesc)/100)*100:null; }
+  if(i.sac){ L.sacBase=L.remun!=null?Math.max(L.remun,i.sacMejorC||0):null; L.sacOtroMes=L.remun!=null&&(i.sacMejorC||0)>L.remun; L.sacBruto=L.sacBase!=null?Math.round(L.sacBase/2):null; L.sacDesc=L.sacBruto!=null?Math.round(L.sacBruto*DESCUENTO_LEY/100):null; L.sacNeto=L.sacBruto!=null?Math.round((L.sacBruto-L.sacDesc)/100)*100:null; }
   L.viaticos=(i.viaticoC!=null&&i.servicios!=null)?i.viaticoC*i.servicios:null;
   L.tituloM=i.titulo?i.tituloC:null;
   if(i.bonoMensual) L.bonoM=i.bonoMensualC;
@@ -877,7 +886,7 @@ function calcState(ag,mes){
   if(hr1!==''){ var ph1=parseHoras(hr1); if(ph1.error||ph1.value<0) errs.hx1=(ph1.error==='minutos')?'Los minutos deben ser menores a 60.':'Ingresá las horas como número (por ejemplo 4,5) o como horas y minutos (por ejemplo 1:22).'; else if(ph1.value>200) errs.hx1='Revisá el dato: es demasiado alto para un mes.'; else hX1=ph1.value; }
   var vr=$('#in-vac').value.trim(), nV=0;
   if(vr!==''&&PLUS_VAC_ACTIVO){ if(!/^\d+$/.test(vr)) errs.vac='Ingresá un número entero de días, sin decimales.'; else if(+vr>31) errs.vac='Revisá el dato: un mes no tiene tantos días.'; else nV=+vr; }
-  inp.vacDias=nV;
+  inp.vacDias=nV; var vv=readMoney('#in-vacb',false); if(vv.err&&nV>0) errs.vacb=vv.err; inp.vacBaseC=(nV>0&&vv.c!=null)?vv.c:null;
   var sm=readMoney('#in-sacm',false); if(sm.err) errs.sacm=sm.err; inp.sacMejorC=(mes&&mes.sac&&sm.c!=null)?sm.c:null;
   inp.titulo=!!(tieneTitulo(cat)&&calc.titulo&&mes&&mes.titulo!=null); inp.tituloC=inp.titulo?toC(mes.titulo):null;
   inp.feriados=nF; inp.feriadoHoras=nF*HORAS_FERIADO; inp.extraHoras=hX; inp.extra100Horas=hX1; inp.escPct=(yrs!==''&&/^\d+$/.test(yrs))?(+yrs)*ESCALAFON_POR_ANIO:null;
@@ -887,7 +896,7 @@ function calcState(ag,mes){
 }
 function buildMsg(r,mes,ag,cat){
   var L=r.L, t=[], neg=function(c){return '-'+money(c);};
-  t.push('*CROCANTIA | '+ag.nombre+'*','Liquidación estimada: *'+mesLabel(mes.clave)+'*',cat.nombre,'','*Sueldo*','Sueldo básico: '+money(L.basico),'Escalafón ('+r.inp.anios+' años × '+ESCALAFON_POR_ANIO+' %): '+money(L.esc),(r.inp.feriados>0?'Feriados trabajados ('+r.inp.feriados+'): '+money(L.feriados)+'\n':'')+(r.inp.extraHoras>0?'Horas extras al 50 % ('+fmtHM(r.inp.extraHoras)+' h): '+money(L.extras)+'\n':'')+(r.inp.extra100Horas>0?'Horas extras al 100 % ('+fmtHM(r.inp.extra100Horas)+' h): '+money(L.extras100)+'\n':'')+'Bruto remunerativo: '+money(L.bruto)+(r.inp.vacDias>0?'\nPlus vacacional ('+r.inp.vacDias+(r.inp.vacDias===1?' día':' días')+'): '+money(L.plusVac):''),'Descuentos de ley ('+DESCUENTO_LEY+' %): '+neg(L.descLey),'Sueldo neto: '+money(L.neto));
+  t.push('*CROCANTIA | '+ag.nombre+'*','Liquidación estimada: *'+mesLabel(mes.clave)+'*',cat.nombre,'','*Sueldo*','Sueldo básico: '+money(L.basicoPag),'Escalafón ('+r.inp.anios+' años × '+ESCALAFON_POR_ANIO+' %): '+money(L.esc),(r.inp.feriados>0?'Feriados trabajados ('+r.inp.feriados+'): '+money(L.feriados)+'\n':'')+(r.inp.extraHoras>0?'Horas extras al 50 % ('+fmtHM(r.inp.extraHoras)+' h): '+money(L.extras)+'\n':'')+(r.inp.extra100Horas>0?'Horas extras al 100 % ('+fmtHM(r.inp.extra100Horas)+' h): '+money(L.extras100)+'\n':'')+'Bruto remunerativo: '+money(L.bruto)+(r.inp.vacDias>0?'\nPlus vacacional ('+r.inp.vacDias+(r.inp.vacDias===1?' día':' días')+', estimado): '+money(L.plusVac):''),'Descuentos de ley ('+DESCUENTO_LEY+' %): '+neg(L.descLey),'Sueldo neto: '+money(L.neto));
   if(r.inp.sac) t.push('','*Medio aguinaldo (SAC)*','SAC bruto: '+money(L.sacBruto),'Descuentos del SAC ('+DESCUENTO_LEY+' %): '+neg(L.sacDesc),'SAC neto: '+money(L.sacNeto));
   t.push('','*No remunerativo*');
   if(!r.noVia) t.push('Viáticos ('+r.inp.servicios+' × '+money(r.inp.viaticoC)+'): '+money(L.viaticos));
@@ -929,7 +938,7 @@ function renderCalcResults(){
   var c=ctx(), out=$('#calc-out'), mes=curMes();
   if(!mes){ out.innerHTML='<div class="empty">Elegí un mes con valores cargados para ver la liquidación.</div>'; renderCheck(); return; }
   var r=calcState(c.ag,mes), L=r.L, I=r.inp;
-  ['basico','esc','serv','viatico','fer','hx','hx1','vac','sacm'].forEach(function(k){setErr(k,r.errs[k]);}); $('#f-sacm').hidden=!mes.sac;
+  ['basico','esc','serv','viatico','fer','hx','hx1','vac','vacb','sacm'].forEach(function(k){setErr(k,r.errs[k]);}); $('#f-sacm').hidden=!mes.sac;
   var hb=$('#h-basico'), hv=$('#h-viatico'), pe=parseAR($('#in-esc').value);
   hb.innerHTML=ed.basico?'Modificaste el valor del acuerdo ('+money(toC(mes.basico))+'). <button type="button" class="link" data-reset="basico">Usar el del acuerdo</button>':'Valor del acuerdo para '+mesLabel(mes.clave)+'.';
   hv.innerHTML=!tieneViatico(c.cat)&&!ed.viatico?'La escala no incluye viático para esta categoría. Dejalo vacío si no te corresponde; si cobrás viáticos, ingresá el valor diario y los servicios.':ed.viatico?'Modificaste el valor del acuerdo ('+money(toC(mes.viatico))+'). <button type="button" class="link" data-reset="viatico">Usar el del acuerdo</button>':'Valor del acuerdo para '+mesLabel(mes.clave)+'.';
@@ -940,7 +949,7 @@ function renderCalcResults(){
   var row=function(l,how,v,cls){return '<div class="ln '+(cls||'')+'"><dt>'+l+(how?'<small>'+how+'</small>':'')+'</dt><dd'+(cls&&cls.indexOf('neg')>=0?' class="neg"':'')+'>'+v+'</dd></div>';};
   var h='<h3 style="margin-bottom:12px">Liquidación estimada · '+mesLabel(mes.clave)+'</h3>';
   if(!r.ok&&(r.miss.length||Object.keys(r.errs).length)) h+='<div class="miss">'+(Object.keys(r.errs).length?'Corregí los campos marcados.':'Falta completar: '+r.miss.join(', ')+'.')+'</div>';
-  h+='<section class="grp"><header><h4>Conceptos remunerativos</h4><span class="tag">Base del descuento de ley</span></header><dl>'+row('Sueldo básico','Valor del mes',na(L.basico))+row('Adicional por escalafón','Años × '+ESCALAFON_POR_ANIO+' % × '+(I.extraHoras>0?'(básico + horas extras al 50 %)':'básico'),na(L.esc))+(I.feriados>0?row('Feriados trabajados',I.feriados+(I.feriados===1?' feriado':' feriados')+' × '+HORAS_FERIADO+' h × valor hora (recargo del 100 %)',na(L.feriados)):'')+(I.extraHoras>0?row('Horas extras al 50 %',fmtHM(I.extraHoras)+' h × valor hora × 1,5',na(L.extras)):'')+(I.extra100Horas>0?row('Horas extras al 100 %',fmtHM(I.extra100Horas)+' h × valor hora × 2',na(L.extras100)):'')+row('Sueldo bruto remunerativo','Básico + escalafón'+(I.feriados>0?' + feriados':'')+(I.extraHoras>0?' + horas extras 50 %':'')+(I.extra100Horas>0?' + horas extras 100 %':''),na(L.bruto),'strong')+(I.vacDias>0?row('Plus vacacional',I.vacDias+(I.vacDias===1?' día':' días')+' × (sueldo bruto ÷ '+DIVISOR_VACACIONES+')',na(L.plusVac))+row('Total remunerativo','Sueldo bruto + plus vacacional',na(L.remun),'strong'):'')+'</dl></section>';
+  h+='<section class="grp"><header><h4>Conceptos remunerativos</h4><span class="tag">Base del descuento de ley</span></header><dl>'+row('Sueldo básico',I.vacDias>0?fmtH(L.horasNormales)+' h normales de '+HORAS_MES+' (las vacaciones reemplazan el resto)':'Valor del mes',na(L.basicoPag))+row('Adicional por escalafón','Años × '+ESCALAFON_POR_ANIO+' % × '+(I.extraHoras>0?'(básico + horas extras al 50 %)':'básico'+(I.vacDias>0?' liquidado':'')),na(L.esc))+(I.feriados>0?row('Feriados trabajados',I.feriados+(I.feriados===1?' feriado':' feriados')+' × '+HORAS_FERIADO+' h × valor hora (recargo del 100 %)',na(L.feriados)):'')+(I.extraHoras>0?row('Horas extras al 50 %',fmtHM(I.extraHoras)+' h × valor hora × 1,5',na(L.extras)):'')+(I.extra100Horas>0?row('Horas extras al 100 %',fmtHM(I.extra100Horas)+' h × valor hora × 2',na(L.extras100)):'')+row('Sueldo bruto remunerativo','Básico + escalafón'+(I.feriados>0?' + feriados':'')+(I.extraHoras>0?' + horas extras 50 %':'')+(I.extra100Horas>0?' + horas extras 100 %':''),na(L.bruto),'strong')+(I.vacDias>0?row('Plus vacacional',I.vacDias+(I.vacDias===1?' día':' días')+' × '+'(base mensual ÷ '+DIVISOR_VACACIONES+', estimado)',na(L.plusVac))+row('Total remunerativo','Sueldo bruto + plus vacacional',na(L.remun),'strong'):'')+'</dl></section>';
   h+='<section class="grp desc"><header><h4>Descuentos</h4><span class="tag">Se restan del bruto</span></header><dl>'+row('Descuentos de ley ('+DESCUENTO_LEY+' %)',(I.vacDias>0?'Total remunerativo':'Bruto')+' × '+DESCUENTO_LEY+' %',neg(L.descLey),'neg')+row('Sueldo neto estimado',(I.vacDias>0?'Total remunerativo':'Bruto')+' × '+(100-DESCUENTO_LEY)+' %, redondeado al peso',na(L.neto),'strong res neto')+'</dl></section>';
   if(I.sac) h+='<section class="grp desc"><header><h4>Medio aguinaldo (SAC)</h4><span class="tag">Aparte del sueldo mensual</span></header><dl>'+row('Medio aguinaldo bruto',L.sacOtroMes?'(Mejor mes del semestre que indicaste) ÷ 2':'(Sueldo bruto remunerativo) ÷ 2'+((I.feriados>0||I.extraHoras>0||I.extra100Horas>0)?', con feriados y horas extras':''),na(L.sacBruto))+row('Descuentos del SAC ('+DESCUENTO_LEY+' %)','SAC bruto × '+DESCUENTO_LEY+' %',neg(L.sacDesc),'neg')+row('Medio aguinaldo neto','SAC bruto × '+(100-DESCUENTO_LEY)+' %, redondeado al peso',na(L.sacNeto),'strong res')+'</dl></section>';
   h+='<section class="grp nrem"><header><h4>Conceptos no remunerativos</h4><span class="tag">Sin descuento</span></header><dl>'+(r.noVia?'':row('Total de viáticos',I.servicios!=null&&I.viaticoC!=null?I.servicios+' × '+money(I.viaticoC):'Viático diario × servicios',na(L.viaticos)));
@@ -1154,6 +1163,7 @@ $('#in-cat').addEventListener('change',function(e){cfg.catId=e.target.value; cal
 $('#in-esc').addEventListener('input',function(e){calc.escRaw=e.target.value; saveCalc(); syncEsc('calc'); renderCalcResults();});
 $('#in-serv').addEventListener('input',function(e){calc.servRaw=e.target.value; saveCalc(); syncEsc('serv'); renderCalcResults();});
 $('#in-sacm').addEventListener('input',renderCalcResults);
+$('#in-vacb').addEventListener('input',renderCalcResults);
 ['basico','viatico'].forEach(function(k){ $('#in-'+k).addEventListener('input',function(e){ var m=curMes(), p=parseAR(e.target.value); ed[k]=!(m&&p.value!=null&&Math.round(p.value*100)===toC(m[k])); renderCalcResults(); }); });
 $('#calc-form').addEventListener('click',function(e){ var r=e.target.getAttribute&&e.target.getAttribute('data-reset'); if(r){ ed[r]=false; fillFromAgreement(false); renderCalcResults(); } });
 $('#calc-out').addEventListener('click',function(e){
@@ -1227,8 +1237,8 @@ function updateExtraSummary(r){
   $('#cnt-hx').textContent=hx>0?fmtHM(hx)+' h':'';
   $('#cnt-hx1').textContent=hx1>0?fmtHM(hx1)+' h':'';
   var vd=I.vacDias||0; $('#cnt-vac').textContent=vd>0?String(vd):'';
-  $('#xs-vac').innerHTML='<dl><div class="ln"><dt>Sueldo bruto del mes<small>Básico + escalafón'+(nf>0?' + feriados':'')+(hx>0?' + horas extras 50 %':'')+(hx1>0?' + horas extras 100 %':'')+'</small></dt><dd>'+(L.bruto!=null?money(L.bruto):'—')+'</dd></div>'+
-    '<div class="ln"><dt>Valor de un día de vacaciones<small>Sueldo bruto ÷ '+DIVISOR_VACACIONES+'</small></dt><dd>'+(L.valorDiaVac!=null?money(L.valorDiaVac):'—')+'</dd></div>'+
+  $('#xs-vac').innerHTML='<dl><div class="ln"><dt>Base mensual<small>'+(L.vacManual?'La que cargaste':'Tu sueldo bruto del mes completo')+'</small></dt><dd>'+(L.baseVac!=null?money(L.baseVac):'—')+'</dd></div>'+
+    '<div class="ln"><dt>Valor de un día de vacaciones<small>'+'Base mensual ÷ '+DIVISOR_VACACIONES+'</small></dt><dd>'+(L.valorDiaVac!=null?money(L.valorDiaVac):'—')+'</dd></div>'+
     '<div class="ln"><dt>Días de vacaciones</dt><dd>'+vd+(vd===1?' día':' días')+'</dd></div>'+
     '<div class="ln strong"><dt>Plus vacacional<small>Valor del día × días</small></dt><dd>'+(vd>0?(L.plusVac!=null?money(L.plusVac):'—'):money(0))+'</dd></div></dl>'+
     (L.bruto==null?'<p class="hint">Completá el sueldo básico y los años de antigüedad para calcular el importe.</p>':'');
